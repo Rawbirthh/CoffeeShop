@@ -23,6 +23,30 @@ export type GalleryEntryRecord = {
   updatedAt: Date;
 };
 
+const publicGalleryEntrySelect = {
+  id: true,
+  caption: true,
+  altText: true,
+  displayOrder: true,
+  imageMedia: {
+    select: {
+      storedFilename: true,
+      altText: true,
+    },
+  },
+} as const;
+
+export type PublicGalleryEntry = {
+  id: number;
+  caption: string;
+  altText: string;
+  displayOrder: number;
+  imageMedia: {
+    storedFilename: string;
+    altText: string;
+  };
+};
+
 export function listGalleryEntries({
   take = 200,
   skip = 0,
@@ -91,4 +115,13 @@ export function updateGalleryEntryOrder(id: number, displayOrder: number) {
 // Deletes only the gallery entry row. Media rows/files are never deleted here.
 export function deleteGalleryEntry(id: number) {
   return prisma.galleryEntry.delete({ where: { id }, select: galleryEntrySelect });
+}
+
+// Public-safe read: visible entries only, in saved order, with safe image fields.
+export function getPublicGalleryEntries() {
+  return prisma.galleryEntry.findMany({
+    where: { isVisible: true },
+    orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
+    select: publicGalleryEntrySelect,
+  });
 }

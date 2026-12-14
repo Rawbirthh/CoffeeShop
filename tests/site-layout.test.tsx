@@ -158,12 +158,16 @@ describe("Public nav and layout safety", () => {
     expect(screen.getAllByRole("link", { name: "Home" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "Menu" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "About" }).length).toBeGreaterThan(0);
-    expect(screen.queryByRole("link", { name: "Gallery" })).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Gallery" }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Contact" })).toBeNull();
 
     const menuLinks = screen.getAllByRole("link", { name: "Menu" });
     for (const link of menuLinks) {
       expect(link.getAttribute("href")).toBe("/menu");
+    }
+    const galleryLinks = screen.getAllByRole("link", { name: "Gallery" });
+    for (const link of galleryLinks) {
+      expect(link.getAttribute("href")).toBe("/gallery");
     }
   });
 

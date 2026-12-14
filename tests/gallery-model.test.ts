@@ -20,6 +20,7 @@ import {
   createGalleryEntry,
   deleteGalleryEntry,
   getGalleryEntryById,
+  getPublicGalleryEntries,
   listGalleryEntries,
   setGalleryEntryVisible,
   updateGalleryEntry,
@@ -196,6 +197,29 @@ describe("gallery model", () => {
         displayOrder: true,
         createdAt: true,
         updatedAt: true,
+      },
+    });
+  });
+
+  it("lists public gallery entries with visible-only filter and safe select", async () => {
+    mockPrisma.galleryEntry.findMany.mockResolvedValue([]);
+
+    await getPublicGalleryEntries();
+
+    expect(mockPrisma.galleryEntry.findMany).toHaveBeenCalledWith({
+      where: { isVisible: true },
+      orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
+      select: {
+        id: true,
+        caption: true,
+        altText: true,
+        displayOrder: true,
+        imageMedia: {
+          select: {
+            storedFilename: true,
+            altText: true,
+          },
+        },
       },
     });
   });

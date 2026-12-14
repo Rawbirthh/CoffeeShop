@@ -10,7 +10,7 @@ export const publicNavItems: PublicNavItem[] = [
   { label: "Home", href: "/", enabled: true },
   { label: "Menu", href: "/menu", enabled: true },
   { label: "About", href: "/about", enabled: true },
-  { label: "Gallery", href: "/gallery", enabled: false },
+  { label: "Gallery", href: "/gallery", enabled: true },
   { label: "Contact", href: "/contact", enabled: false },
 ];
 
