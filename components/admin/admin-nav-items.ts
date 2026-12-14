@@ -8,7 +8,7 @@ export type AdminNavItem = {
 // can see what's coming, but they are not links until their feature exists.
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", ready: true },
-  { label: "Site settings", ready: false },
+  { label: "Site settings", href: "/admin/settings", ready: true },
   { label: "Media", href: "/admin/media", ready: true },
   { label: "Menu categories", ready: false },
   { label: "Menu items", ready: false },

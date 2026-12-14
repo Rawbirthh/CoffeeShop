@@ -43,12 +43,29 @@ model Session {
 // Uploaded image metadata. The actual file lives in private storage
 // (storage/uploads/media/), not in public/. Served by /media/[filename].
 model Media {
-  id               Int      @id @default(autoincrement())
-  originalFilename String
-  storedFilename   String   @unique
-  mimeType         String
-  sizeBytes        Int
-  altText          String   @default("")
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                 Int            @id @default(autoincrement())
+  originalFilename   String
+  storedFilename     String         @unique
+  mimeType           String
+  sizeBytes          Int
+  altText            String         @default("")
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  logoForSettings    SiteSettings[] @relation("SiteSettingsLogo")
+  faviconForSettings SiteSettings[] @relation("SiteSettingsFavicon")
+}
+
+// Singleton row for global site identity/branding. Admin edits it; public reads it.
+model SiteSettings {
+  id             Int      @id @default(1)
+  siteName       String   @default("CoffeeShop")
+  tagline        String   @default("")
+  logoMediaId    Int?
+  logoMedia      Media?   @relation("SiteSettingsLogo", fields: [logoMediaId], references: [id], onDelete: SetNull)
+  faviconMediaId Int?
+  faviconMedia   Media?   @relation("SiteSettingsFavicon", fields: [faviconMediaId], references: [id], onDelete: SetNull)
+  primaryColor   String?
+  accentColor    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }

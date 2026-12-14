@@ -83,8 +83,13 @@ export function deleteMedia(id: number) {
   return prisma.media.delete({ where: { id }, select: mediaSelect });
 }
 
-// Future features (site settings, menu items, gallery) will add reference checks
-// here before allowing delete. For now no other table references Media.
-export async function countMediaReferences(_id: number): Promise<number> {
-  return 0;
+// Counts references from content that uses this media. Delete is blocked when > 0.
+export async function countMediaReferences(id: number): Promise<number> {
+  const [logoCount, faviconCount] = await Promise.all([
+    prisma.siteSettings.count({ where: { logoMediaId: id } }),
+    prisma.siteSettings.count({ where: { faviconMediaId: id } }),
+  ]);
+
+  // Future features (menu items, gallery, page sections) add counts here.
+  return logoCount + faviconCount;
 }
