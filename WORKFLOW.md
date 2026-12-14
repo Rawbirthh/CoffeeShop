@@ -16,7 +16,7 @@ The product roadmap in `project-overview.md` is the source of truth for feature 
    git init
    ```
 
-4. Confirm Node.js 22 or newer and pnpm are installed.
+4. Confirm Node.js 24.7 or newer (argon2 requires ≥ 24.7) and pnpm 12 or newer are installed.
 5. Have the selected database ready, or choose the supported lightweight database during setup if that is appropriate for the project.
 6. Open the folder in OpenCode.
 7. Check that the configuration loads:
