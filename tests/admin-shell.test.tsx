@@ -37,7 +37,6 @@ describe("AdminNav", () => {
     render(<AdminNav />);
 
     const comingSoon = [
-      "Homepage",
       "About page",
       "Gallery",
       "Contact details",
@@ -64,6 +63,9 @@ describe("AdminNav", () => {
     );
     expect(screen.getByRole("link", { name: "Menu items" }).getAttribute("href")).toBe(
       "/admin/menu-items",
+    );
+    expect(screen.getByRole("link", { name: "Homepage" }).getAttribute("href")).toBe(
+      "/admin/homepage",
     );
   });
 
