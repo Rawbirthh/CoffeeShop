@@ -9,7 +9,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/admin" className="text-lg font-semibold tracking-tight text-foreground">
               CoffeeShop Admin
@@ -35,7 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl md:grid md:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="md:grid md:grid-cols-[240px_minmax(0,1fr)]">
         <AdminNav />
         <main className="min-w-0 px-4 py-6 sm:px-6 md:px-8 md:py-8">{children}</main>
       </div>

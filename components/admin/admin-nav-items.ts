@@ -10,7 +10,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", ready: true },
   { label: "Site settings", href: "/admin/settings", ready: true },
   { label: "Media", href: "/admin/media", ready: true },
-  { label: "Menu categories", ready: false },
+  { label: "Menu categories", href: "/admin/categories", ready: true },
   { label: "Menu items", ready: false },
   { label: "Homepage", ready: false },
   { label: "About page", ready: false },

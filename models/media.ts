@@ -85,11 +85,12 @@ export function deleteMedia(id: number) {
 
 // Counts references from content that uses this media. Delete is blocked when > 0.
 export async function countMediaReferences(id: number): Promise<number> {
-  const [logoCount, faviconCount] = await Promise.all([
+  const [logoCount, faviconCount, categoryImageCount] = await Promise.all([
     prisma.siteSettings.count({ where: { logoMediaId: id } }),
     prisma.siteSettings.count({ where: { faviconMediaId: id } }),
+    prisma.menuCategory.count({ where: { imageMediaId: id } }),
   ]);
 
   // Future features (menu items, gallery, page sections) add counts here.
-  return logoCount + faviconCount;
+  return logoCount + faviconCount + categoryImageCount;
 }

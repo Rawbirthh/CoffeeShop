@@ -53,6 +53,7 @@ model Media {
   updatedAt          DateTime       @updatedAt
   logoForSettings    SiteSettings[] @relation("SiteSettingsLogo")
   faviconForSettings SiteSettings[] @relation("SiteSettingsFavicon")
+  categoryImages     MenuCategory[] @relation("MenuCategoryImage")
 }
 
 // Singleton row for global site identity/branding. Admin edits it; public reads it.
@@ -68,4 +69,20 @@ model SiteSettings {
   accentColor    String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+// Admin-managed menu category. Feature 15 will show only active categories publicly.
+model MenuCategory {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  slug         String   @unique
+  description  String   @default("")
+  imageMediaId Int?
+  imageMedia   Media?   @relation("MenuCategoryImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  isActive     Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
 }

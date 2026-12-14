@@ -37,7 +37,6 @@ describe("AdminNav", () => {
     render(<AdminNav />);
 
     const comingSoon = [
-      "Menu categories",
       "Menu items",
       "Homepage",
       "About page",
@@ -54,12 +53,15 @@ describe("AdminNav", () => {
     expect(screen.getAllByText("Soon")).toHaveLength(comingSoon.length);
   });
 
-  it("shows Media and Site settings as real links when the features are ready", () => {
+  it("shows ready content sections as real links", () => {
     render(<AdminNav />);
 
     expect(screen.getByRole("link", { name: "Media" }).getAttribute("href")).toBe("/admin/media");
     expect(screen.getByRole("link", { name: "Site settings" }).getAttribute("href")).toBe(
       "/admin/settings",
+    );
+    expect(screen.getByRole("link", { name: "Menu categories" }).getAttribute("href")).toBe(
+      "/admin/categories",
     );
   });
 
