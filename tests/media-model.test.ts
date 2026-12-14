@@ -8,6 +8,7 @@ const { mockPrisma } = vi.hoisted(() => ({
     homepageContent: { count: vi.fn() },
     aboutContent: { count: vi.fn() },
     aboutSection: { count: vi.fn() },
+    galleryEntry: { count: vi.fn() },
   },
 }));
 
@@ -22,13 +23,14 @@ describe("countMediaReferences", () => {
     vi.clearAllMocks();
   });
 
-  it("counts site settings, menu, homepage, and about image references", async () => {
+  it("counts site settings, menu, homepage, about, and gallery image references", async () => {
     mockPrisma.siteSettings.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
     mockPrisma.menuCategory.count.mockResolvedValue(2);
     mockPrisma.menuItem.count.mockResolvedValue(3);
     mockPrisma.homepageContent.count.mockResolvedValue(1);
     mockPrisma.aboutContent.count.mockResolvedValue(1);
     mockPrisma.aboutSection.count.mockResolvedValue(2);
+    mockPrisma.galleryEntry.count.mockResolvedValue(4);
 
     const total = await countMediaReferences(7);
 
@@ -41,6 +43,7 @@ describe("countMediaReferences", () => {
     });
     expect(mockPrisma.aboutContent.count).toHaveBeenCalledWith({ where: { heroImageMediaId: 7 } });
     expect(mockPrisma.aboutSection.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
-    expect(total).toBe(10);
+    expect(mockPrisma.galleryEntry.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
+    expect(total).toBe(14);
   });
 });

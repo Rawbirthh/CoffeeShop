@@ -59,6 +59,7 @@ model Media {
   introHomepageImages HomepageContent[] @relation("HomepageIntroImage")
   heroAboutImages    AboutContent[]    @relation("AboutHeroImage")
   aboutSectionImages AboutSection[]    @relation("AboutSectionImage")
+  galleryEntries     GalleryEntry[]    @relation("GalleryEntryImage")
 }
 
 // Singleton row for global site identity/branding. Admin edits it; public reads it.
@@ -196,4 +197,19 @@ model AboutSection {
   updatedAt      DateTime     @updatedAt
 
   @@index([aboutContentId, displayOrder])
+}
+
+// Admin-managed gallery image entry. Public gallery (Feature 17) will show only visible entries.
+model GalleryEntry {
+  id           Int      @id @default(autoincrement())
+  imageMediaId Int
+  imageMedia   Media    @relation("GalleryEntryImage", fields: [imageMediaId], references: [id], onDelete: Restrict)
+  caption      String   @default("") @db.VarChar(160)
+  altText      String   @db.VarChar(160)
+  isVisible    Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isVisible, displayOrder])
 }

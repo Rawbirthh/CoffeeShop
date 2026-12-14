@@ -36,10 +36,7 @@ describe("AdminNav", () => {
   it("shows coming-soon sections as labels, not links", () => {
     render(<AdminNav />);
 
-    const comingSoon = [
-      "Gallery",
-      "Contact details",
-    ];
+    const comingSoon = ["Contact details"];
 
     for (const label of comingSoon) {
       expect(screen.getByText(label)).toBeTruthy();
@@ -68,6 +65,9 @@ describe("AdminNav", () => {
     );
     expect(screen.getByRole("link", { name: "Homepage" }).getAttribute("href")).toBe(
       "/admin/homepage",
+    );
+    expect(screen.getByRole("link", { name: "Gallery" }).getAttribute("href")).toBe(
+      "/admin/gallery",
     );
   });
 
