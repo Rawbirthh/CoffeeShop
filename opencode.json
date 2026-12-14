@@ -1,0 +1,398 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "build",
+  "experimental": {
+    "subagent_depth": 1
+  },
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 10000
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "git push*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git checkout --*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git restore*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git rebase*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm install*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm i *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm i",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm ci*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm update*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm uninstall*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm add*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm install*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm update*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "yarn add*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "yarn install*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "yarn upgrade*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "yarn remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bun add*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bun install*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bun update*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bun remove*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npx create-next-app*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm create next-app*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npx shadcn*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm dlx shadcn*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bunx shadcn*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npx prisma*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec prisma*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm exec prisma*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "aws *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm publish*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm i",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm i *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm up*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm uninstall*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm dlx prisma*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npx prisma generate*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "npx prisma format*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "npx prisma validate*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec prisma generate*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec prisma format*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm exec prisma validate*",
+      "effect": "allow"
+    }
+  ],
+  "agents": {
+    "code-reviewer": {
+      "description": "Independent read-only reviewer for security, correctness, simplicity, and Next.js conventions",
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "ask"
+        },
+        {
+          "action": "shell",
+          "resource": "git status*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git diff*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git log*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "npm run lint*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "npx tsc*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "pnpm lint*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "pnpm exec tsc*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "pnpm test*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "pnpm verify*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "pnpm typecheck*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "pnpm build*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "pnpm exec vitest*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "npm test*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "npm run test*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "npm run verify*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "npm run typecheck*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "npm run build*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "npm exec vitest*",
+          "effect": "allow"
+        }
+      ]
+    },
+    "build": {
+      "mode": "primary",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "code-reviewer",
+          "effect": "allow"
+        }
+      ]
+    }
+  }
+}
