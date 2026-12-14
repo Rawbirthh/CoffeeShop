@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Reveal } from "@/components/site/reveal";
 import { getPublicAboutContent } from "@/models/about";
 import { getPublicSiteSettings } from "@/models/site-settings";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "Learn more about our coffee shop story.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [content, settings] = await Promise.all([getPublicAboutContent(), getPublicSiteSettings()]);
+  const title = content.title || `About ${settings.siteName}`;
+  const description = content.intro || settings.tagline || `Learn more about ${settings.siteName}.`;
+
+  return {
+    title,
+    description,
+  };
+}
 
 function mediaPath(storedFilename: string): string {
   return `/media/${encodeURIComponent(storedFilename)}`;
@@ -32,6 +39,14 @@ export default async function AboutPage() {
           <p className="max-w-2xl whitespace-pre-line text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
             {intro}
           </p>
+          <div className="pt-2">
+            <Link
+              href="/menu"
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:transform-none"
+            >
+              View the menu
+            </Link>
+          </div>
         </Reveal>
 
         {content.heroImage ? (
