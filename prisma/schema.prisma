@@ -57,6 +57,8 @@ model Media {
   menuItemImages     MenuItem[]        @relation("MenuItemImage")
   heroHomepageImages HomepageContent[] @relation("HomepageHeroImage")
   introHomepageImages HomepageContent[] @relation("HomepageIntroImage")
+  heroAboutImages    AboutContent[]    @relation("AboutHeroImage")
+  aboutSectionImages AboutSection[]    @relation("AboutSectionImage")
 }
 
 // Singleton row for global site identity/branding. Admin edits it; public reads it.
@@ -162,4 +164,36 @@ model HomepageFeaturedItem {
 
   @@unique([homepageId, menuItemId])
   @@index([homepageId, displayOrder])
+}
+
+// Singleton row for About page CMS content. Public /about reads it; admin edits it.
+model AboutContent {
+  id             Int            @id @default(1)
+  title          String         @default("")
+  intro          String         @default("") @db.Text
+  heroImageMediaId Int?
+  heroImage      Media?         @relation("AboutHeroImage", fields: [heroImageMediaId], references: [id], onDelete: SetNull)
+  missionTitle   String         @default("")
+  missionBody    String         @default("") @db.Text
+  valuesTitle    String         @default("")
+  valuesBody     String         @default("") @db.Text
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  sections       AboutSection[]
+}
+
+// Ordered story sections shown on the public About page.
+model AboutSection {
+  id             Int          @id @default(autoincrement())
+  aboutContentId Int          @default(1)
+  aboutContent   AboutContent @relation(fields: [aboutContentId], references: [id], onDelete: Cascade)
+  heading        String
+  body           String       @db.Text
+  imageMediaId   Int?
+  imageMedia     Media?       @relation("AboutSectionImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  displayOrder   Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([aboutContentId, displayOrder])
 }

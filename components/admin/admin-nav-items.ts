@@ -13,7 +13,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: "Menu categories", href: "/admin/categories", ready: true },
   { label: "Menu items", href: "/admin/menu-items", ready: true },
   { label: "Homepage", href: "/admin/homepage", ready: true },
-  { label: "About page", ready: false },
+  { label: "About page", href: "/admin/about", ready: true },
   { label: "Gallery", ready: false },
   { label: "Contact details", ready: false },
 ];
