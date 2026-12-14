@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/components/site/reveal";
+import { getEnabledPublicNavItems } from "@/components/site/public-nav";
 import { getPublicHomepageContent } from "@/models/homepage";
 import { getPublicSiteSettings } from "@/models/site-settings";
 
@@ -37,8 +39,8 @@ function CtaLink({
 }) {
   const className =
     variant === "primary"
-      ? "inline-flex items-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background"
-      : "inline-flex items-center rounded-md border px-4 py-2 text-sm font-medium text-foreground";
+      ? "inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:transform-none sm:w-auto"
+      : "inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border bg-background px-5 py-3 text-sm font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-secondary active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:transform-none sm:w-auto";
 
   if (isExternalHref(href)) {
     return (
@@ -61,6 +63,11 @@ export default async function HomePage() {
     getPublicHomepageContent(),
   ]);
 
+  // Only implemented public routes are linked (no broken placeholder routes).
+  const exploreLinks = getEnabledPublicNavItems().filter((item) => item.href !== "/");
+  const menuLink = exploreLinks.find((item) => item.href === "/menu");
+  const aboutLink = exploreLinks.find((item) => item.href === "/about");
+
   const sections = [
     { key: "hero" as const, order: content.heroDisplayOrder, visible: content.heroVisible },
     { key: "announcement" as const, order: content.announcementDisplayOrder, visible: content.announcementVisible },
@@ -73,21 +80,36 @@ export default async function HomePage() {
   const hasHeroContent =
     content.heroHeadline.trim() !== "" ||
     content.heroSubheadline.trim() !== "" ||
-    content.primaryCtaLabel.trim() !== "";
+    content.primaryCtaLabel.trim() !== "" ||
+    content.secondaryCtaLabel.trim() !== "" ||
+    !!content.heroImage;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-12 px-6 py-16">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-10 sm:px-6 sm:py-14 lg:gap-20 lg:px-8 lg:py-20">
       {sections.length === 0 ? (
-        <section className="space-y-6 py-10 text-center">
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            {settings.siteName}
-          </p>
-          <h1 className="text-4xl font-semibold tracking-tight text-foreground">
-            Welcome to {settings.siteName}
-          </h1>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            {settings.tagline || "Fresh coffee, served daily. Check back soon for our latest updates."}
-          </p>
+        <section className="rounded-2xl border bg-card px-6 py-16 text-center sm:px-10 sm:py-24">
+          <div className="mx-auto max-w-2xl space-y-6">
+            <p className="text-sm font-medium tracking-wide text-muted-foreground">{settings.siteName}</p>
+            <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              Welcome to {settings.siteName}
+            </h1>
+            <p className="mx-auto max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+              {settings.tagline || "Fresh coffee, served daily. Check back soon for our latest updates."}
+            </p>
+            {exploreLinks.length > 0 ? (
+              <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
+                {exploreLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-5 py-3 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-secondary active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </section>
       ) : null}
 
@@ -95,64 +117,119 @@ export default async function HomePage() {
         if (section.key === "announcement") {
           if (!content.announcementText.trim()) return null;
           return (
-            <section key="announcement" className="rounded-lg border bg-muted/30 px-5 py-4">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-foreground">{content.announcementText}</p>
-                {content.announcementLinkLabel && content.announcementLinkHref ? (
-                  isExternalHref(content.announcementLinkHref) ? (
-                    <a href={content.announcementLinkHref} className="text-sm font-medium underline underline-offset-4" target="_blank" rel="noreferrer noopener">
-                      {content.announcementLinkLabel}
-                    </a>
-                  ) : (
-                    <Link href={content.announcementLinkHref} className="text-sm font-medium underline underline-offset-4">
-                      {content.announcementLinkLabel}
-                    </Link>
-                  )
-                ) : null}
-              </div>
-            </section>
+            <Reveal key="announcement">
+              <section
+                aria-label="Announcement"
+                className="rounded-xl border border-border bg-secondary/50 px-5 py-4 sm:px-6"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm leading-6 text-foreground sm:text-base">
+                    {content.announcementText}
+                  </p>
+                  {content.announcementLinkLabel && content.announcementLinkHref ? (
+                    isExternalHref(content.announcementLinkHref) ? (
+                      <a
+                        href={content.announcementLinkHref}
+                        className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-primary underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        target="_blank"
+                        rel="noreferrer noopener"
+                      >
+                        {content.announcementLinkLabel}
+                      </a>
+                    ) : (
+                      <Link
+                        href={content.announcementLinkHref}
+                        className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-primary underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {content.announcementLinkLabel}
+                      </Link>
+                    )
+                  ) : null}
+                </div>
+              </section>
+            </Reveal>
           );
         }
 
         if (section.key === "hero") {
           if (!hasHeroContent) return null;
           return (
-            <section key="hero" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center">
-              <div className="space-y-6">
-                <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-                  {settings.siteName}
-                </p>
-                <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-                  {content.heroHeadline || `Welcome to ${settings.siteName}`}
-                </h1>
-                {content.heroSubheadline ? (
-                  <p className="max-w-2xl text-lg leading-8 text-muted-foreground">
-                    {content.heroSubheadline}
-                  </p>
-                ) : null}
-                <div className="flex flex-wrap gap-3">
-                  {content.primaryCtaLabel && content.primaryCtaHref ? (
-                    <CtaLink href={content.primaryCtaHref} label={content.primaryCtaLabel} variant="primary" />
-                  ) : null}
-                  {content.secondaryCtaLabel && content.secondaryCtaHref ? (
-                    <CtaLink href={content.secondaryCtaHref} label={content.secondaryCtaLabel} variant="secondary" />
+            <section
+              key="hero"
+              className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-12"
+            >
+              <Reveal className="space-y-7 py-2 sm:py-4" y={20}>
+                <div className="space-y-5">
+                  <h1 className="max-w-4xl font-heading text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+                    {content.heroHeadline || `Welcome to ${settings.siteName}`}
+                  </h1>
+                  {content.heroSubheadline ? (
+                    <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+                      {content.heroSubheadline}
+                    </p>
                   ) : null}
                 </div>
-              </div>
+
+                {(content.primaryCtaLabel && content.primaryCtaHref) ||
+                (content.secondaryCtaLabel && content.secondaryCtaHref) ? (
+                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    {content.primaryCtaLabel && content.primaryCtaHref ? (
+                      <CtaLink
+                        href={content.primaryCtaHref}
+                        label={content.primaryCtaLabel}
+                        variant="primary"
+                      />
+                    ) : null}
+                    {content.secondaryCtaLabel && content.secondaryCtaHref ? (
+                      <CtaLink
+                        href={content.secondaryCtaHref}
+                        label={content.secondaryCtaLabel}
+                        variant="secondary"
+                      />
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {exploreLinks.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm text-muted-foreground">
+                    {exploreLinks.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 transition-colors duration-200 hover:text-foreground hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </Reveal>
 
               {content.heroImage ? (
-                <div className="overflow-hidden rounded-2xl border bg-muted/20">
-                  <Image
-                    src={mediaPath(content.heroImage.storedFilename)}
-                    alt={content.heroImage.altText || `${settings.siteName} hero image`}
-                    width={1200}
-                    height={900}
-                    className="h-full w-full object-cover"
-                    priority
-                    unoptimized
-                  />
+                <Reveal delay={0.12}>
+                  <div className="overflow-hidden rounded-2xl border bg-muted/20 shadow-sm">
+                    <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]">
+                      <Image
+                        src={mediaPath(content.heroImage.storedFilename)}
+                        alt={content.heroImage.altText || `${settings.siteName} hero image`}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 45vw"
+                        className="object-cover"
+                        priority
+                        unoptimized
+                      />
+                    </div>
+                  </div>
+                </Reveal>
+              ) : (
+                <div className="hidden rounded-2xl border bg-secondary/40 lg:block">
+                  <div className="flex aspect-[4/5] items-end p-8">
+                    <p className="max-w-xs text-sm leading-6 text-muted-foreground">
+                      {settings.tagline || "A welcoming place for good coffee and unhurried moments."}
+                    </p>
+                  </div>
                 </div>
-              ) : null}
+              )}
             </section>
           );
         }
@@ -160,81 +237,128 @@ export default async function HomePage() {
         if (section.key === "featured") {
           if (content.featuredItems.length === 0 && !content.featuredHeading.trim()) return null;
           return (
-            <section key="featured" className="space-y-5">
-              <div className="space-y-2">
-                <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">From the menu</p>
-                <h2 className="text-3xl font-semibold tracking-tight text-foreground">
-                  {content.featuredHeading || "Featured drinks"}
-                </h2>
-              </div>
-
-              {content.featuredItems.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Featured items will appear here soon.</p>
-              ) : (
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {content.featuredItems.map((item) => (
-                    <article key={item.id} className="overflow-hidden rounded-lg border bg-background">
-                      {item.imageMedia ? (
-                        <Image
-                          src={mediaPath(item.imageMedia.storedFilename)}
-                          alt={item.imageMedia.altText || item.name}
-                          width={800}
-                          height={600}
-                          className="aspect-[4/3] w-full object-cover"
-                          unoptimized
-                        />
-                      ) : (
-                        <div className="flex aspect-[4/3] items-center justify-center bg-muted/30 text-sm text-muted-foreground">
-                          Photo coming soon
-                        </div>
-                      )}
-                      <div className="space-y-2 p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-xs text-muted-foreground">{item.category.name}</p>
-                            <h3 className="text-lg font-semibold text-foreground">{item.name}</h3>
-                          </div>
-                          <p className="text-sm font-medium text-foreground">{formatPrice(item.price, item.currency)}</p>
-                        </div>
-                        <p className="text-sm leading-6 text-muted-foreground">{item.shortDescription}</p>
-                        {!item.isAvailable ? (
-                          <p className="text-xs font-medium uppercase tracking-wide text-amber-700">Unavailable</p>
-                        ) : null}
-                      </div>
-                    </article>
-                  ))}
+            <Reveal key="featured">
+              <section className="space-y-7">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="max-w-2xl space-y-3">
+                    <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                      {content.featuredHeading || "Featured drinks"}
+                    </h2>
+                    <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+                      A few favorites from the menu, made with care.
+                    </p>
+                  </div>
+                  {menuLink ? (
+                    <Link
+                      href={menuLink.href}
+                      className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      View full menu
+                    </Link>
+                  ) : null}
                 </div>
-              )}
-            </section>
+
+                {content.featuredItems.length === 0 ? (
+                  <div className="rounded-xl border border-dashed bg-secondary/30 px-6 py-10 text-center">
+                    <p className="text-sm text-muted-foreground">Featured items will appear here soon.</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {content.featuredItems.map((item) => (
+                      <article
+                        key={item.id}
+                        className="group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:transform-none"
+                      >
+                        {item.imageMedia ? (
+                          <div className="overflow-hidden border-b bg-muted/20">
+                            <Image
+                              src={mediaPath(item.imageMedia.storedFilename)}
+                              alt={item.imageMedia.altText || item.name}
+                              width={800}
+                              height={600}
+                              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                              className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] group-focus-within:scale-[1.03]"
+                              unoptimized
+                            />
+                          </div>
+                        ) : (
+                          <div className="flex aspect-[4/3] items-center justify-center border-b bg-secondary/40 px-6 text-center text-sm text-muted-foreground">
+                            Photo coming soon
+                          </div>
+                        )}
+                        <div className="space-y-3 p-5">
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="space-y-1">
+                              <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                                {item.category.name}
+                              </p>
+                              <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                                {item.name}
+                              </h3>
+                            </div>
+                            <p className="shrink-0 text-sm font-medium text-foreground">
+                              {formatPrice(item.price, item.currency)}
+                            </p>
+                          </div>
+                          <p className="text-sm leading-6 text-muted-foreground">{item.shortDescription}</p>
+                          {!item.isAvailable ? (
+                            <p className="inline-flex rounded-full border border-[#d8c9a8] bg-[#f6f1e6] px-2.5 py-1 text-xs font-medium text-[#6a5a3a]">
+                              Unavailable
+                            </p>
+                          ) : null}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </Reveal>
           );
         }
 
         if (section.key === "intro") {
           if (!content.introHeading.trim() && !content.introBody.trim() && !content.introImage) return null;
           return (
-            <section key="intro" className="grid gap-8 rounded-lg border p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:items-center">
-              <div className="space-y-3">
-                <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Our story</p>
-                <h2 className="text-3xl font-semibold tracking-tight text-foreground">
-                  {content.introHeading || `About ${settings.siteName}`}
-                </h2>
-                {content.introBody ? (
-                  <p className="max-w-2xl leading-7 text-muted-foreground">{content.introBody}</p>
-                ) : null}
-              </div>
-              {content.introImage ? (
-                <div className="overflow-hidden rounded-lg border bg-muted/20">
-                  <Image
-                    src={mediaPath(content.introImage.storedFilename)}
-                    alt={content.introImage.altText || `${settings.siteName} intro image`}
-                    width={900}
-                    height={900}
-                    className="h-full w-full object-cover"
-                    unoptimized
-                  />
+            <Reveal key="intro">
+              <section className="grid gap-8 rounded-2xl border bg-card p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center lg:gap-10">
+                <div className="space-y-5">
+                  <div className="space-y-3">
+                    <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                      {content.introHeading || `About ${settings.siteName}`}
+                    </h2>
+                    {content.introBody ? (
+                      <p className="max-w-2xl whitespace-pre-line text-base leading-7 text-muted-foreground">
+                        {content.introBody}
+                      </p>
+                    ) : null}
+                  </div>
+                  {aboutLink ? (
+                    <div>
+                      <Link
+                        href={aboutLink.href}
+                        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        Read our story
+                      </Link>
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </section>
+
+                {content.introImage ? (
+                  <div className="overflow-hidden rounded-xl border bg-muted/20">
+                    <Image
+                      src={mediaPath(content.introImage.storedFilename)}
+                      alt={content.introImage.altText || `${settings.siteName} intro image`}
+                      width={1000}
+                      height={1000}
+                      sizes="(max-width: 1024px) 100vw, 420px"
+                      className="aspect-[4/4] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]"
+                      unoptimized
+                    />
+                  </div>
+                ) : null}
+              </section>
+            </Reveal>
           );
         }
 

@@ -5,9 +5,9 @@
 ## Project profile
 - Site: **CoffeeShop — coffee shop site** (owner chose this name/subject).
 - Product: responsive coffee shop marketing/menu website plus protected admin CMS. Out of scope: cart, checkout, payments, delivery, customer accounts, orders, inventory, reservations. Product truth: `project-overview.md`.
-- Stack (confirmed): Next.js 16.5.1 App Router, React 19.3.1, TypeScript 5.9, Tailwind CSS v4, shadcn/ui, `motion`, `lucide-react`, Zod 4, Prisma 7.10.1 with `@prisma/adapter-mariadb`, MySQL/MariaDB on XAMPP port 3309, `jose` 6, `argon2` 0.45, Vitest 5 + React Testing Library, pnpm 12.23.0. Node floor ≥24.7 (argon2); pnpm ≥12.
+- Stack (confirmed): Next.js 16.5.1 App Router, React 19.3.1, TypeScript 5.9, Tailwind CSS v4, shadcn/ui, `motion`, `lucide-react`, `next-themes` 0.4.6 (dark/light mode), Zod 4, Prisma 7.10.1 with `@prisma/adapter-mariadb`, MySQL/MariaDB on XAMPP port 3309, `jose` 6, `argon2` 0.45, Vitest 5 + React Testing Library, pnpm 12.23.0. Node floor ≥24.7 (argon2); pnpm ≥12.
 - Architecture: simple MVC. View = `app/`; Controller = Server Actions in `actions/`; Validation = `validations/`; Model = plain Prisma functions in `models/`; infrastructure = `lib/prisma.ts`, `lib/auth.ts`, `lib/session.ts`, `lib/media-storage.ts`. No services, repositories, hooks, or barrel files.
-- Current slice: public `/` (CMS-driven homepage, minimal functional design), public `/about` (CMS-driven About/story page, minimal functional design), shared public layout/nav/footer (Feature 13: CMS-driven header/footer, skip link, mobile nav; only Home/About links enabled; Menu/Gallery/Contact nav entries deferred until Features 15/17/18), `/login`, protected `/admin` shell/dashboard, protected `/admin/media`, `/admin/settings`, `/admin/categories`, `/admin/menu-items`, `/admin/homepage`, `/admin/about`, `/admin/gallery`, `/admin/contact`. Secure login/logout, one-time admin seed. CMS content beyond these slices remains roadmap only.
+- Current slice: public `/` (CMS-driven homepage, styled public UI), public `/about` (CMS-driven About/story page, styled public UI), shared public layout/nav/footer (Feature 13: CMS-driven header/footer, skip link, mobile nav; only Home/About links enabled; Menu/Gallery/Contact nav entries deferred until Features 15/17/18), light/dark theme toggle on public header (warm brown dark mode, default system), `/login`, protected `/admin` shell/dashboard, protected `/admin/media`, `/admin/settings`, `/admin/categories`, `/admin/menu-items`, `/admin/homepage`, `/admin/about`, `/admin/gallery`, `/admin/contact`. Secure login/logout, one-time admin seed. CMS content beyond these slices remains roadmap only.
 
 ## Confirmed security decisions
 - Argon2id (`argon2`) with OWASP minimum 19 MiB / 2 iterations / parallelism 1, centralized in `lib/auth.ts`.
@@ -33,18 +33,18 @@
 
 ## Testing gate
 - `pnpm run verify` = `pnpm run test` (`vitest run`) → `pnpm run lint` (`eslint`) → `pnpm run typecheck` (`tsc --noEmit`) → `pnpm run build` (`next build`).
-- Latest full gate run by me (Feature 13 implementation, this session): **exit 0** — 43 files / 304 tests passed, lint exit 0 (0 errors, 13 warnings; pre-existing pattern warnings in older tests + 1 new `next/no-img-element` warning in `tests/site-layout.test.tsx` mock), typecheck clean, production build passed.
-- Focused Feature 13 test (agent ran): `pnpm exec vitest run tests/site-layout.test.tsx` → exit 0 (1 file / 8 tests) after fixing one test assertion (multiple matching hour rows) and one lint error (`setState` in effect in `components/site/mobile-nav.tsx` replaced with render-time pathname comparison).
-- Previous gate (Feature 12, earlier session): full `pnpm run verify` exit 0 — 42 files / 296 tests; targeted Feature 12 tests exit 0 (5 files / 33 tests). DB migrations for Features 11/12 applied locally (agent ran).
-- Owner-reported checks: none this session. No manual browser checklist reported for Features 11, 12, or 13.
+- Latest full gate run by agent (this session, after Feature 14 + public UI visual pass + dark mode + hover tweak): **exit 0** — 45 files / 312 tests passed, lint exit 0 (0 errors, 13 warnings, all pre-existing), typecheck clean, production build passed.
+- Focused tests run by agent this session: `pnpm exec vitest run tests/public-homepage.test.tsx tests/site-layout.test.tsx` → exit 0 (2 files / 15 tests). `pnpm exec vitest run tests/public-homepage.test.tsx tests/public-about-page.test.tsx tests/site-layout.test.tsx` → exit 0 (3 files / 17 tests). `pnpm exec vitest run tests/theme-toggle.test.tsx tests/site-layout.test.tsx` → exit 0 (2 files / 9 tests).
+- Previous recorded gates: Feature 13 full gate exit 0 (43 files / 304 tests); Feature 12 full gate exit 0 (42 files / 296 tests).
+- Owner-reported checks: none this session. No manual browser checklist reported for Features 11, 12, 13, 14, visual pass, or dark mode.
 - No real-DB integration tests.
 
 ## Confirmed workflow
 - `/architect` writes `docs/plans/<slug>.md` and waits for approval; `/develop` implements only an approved plan. Anything touching >~3 files or the DB should be architected first.
 - `/remember save` writes this file; `/remember restore` verifies only what it points to and then stops.
-- Owner prefers explicit `go` before installs/migrations; installs and migrations still use their own permission prompts. Owner explicitly approved Feature 12 and Feature 13 plans in chat and asked to implement them.
+- Owner prefers explicit `go` before installs/migrations; installs and migrations still use their own permission prompts. Owner explicitly approved Feature 12, Feature 13, and Feature 14 plans in chat. Owner explicitly approved the public UI visual pass plan and dark-mode work (including `next-themes` install) in chat.
 - Build-script approvals in `pnpm-workspace.yaml` are limited to `argon2`, `@prisma/engines`, `prisma`, `esbuild` (owner-approved).
-- Features 1-12 are committed (latest confirmed commit: `54423ab feat(contact): add admin contact location and hours management`). Feature 13 code is currently uncommitted.
+- Features 1-13 are committed (latest confirmed commit: `81ec957 feat(site): add public layout navigation and footer`). Feature 14, public UI visual pass, and dark-mode changes are currently uncommitted.
 
 ## Plans
 - `setup: approved (in-chat numbered plan after owner said "go"; no docs/plans file) → implemented; gate green`.
@@ -60,21 +60,25 @@
 - `feature-10-about-story-content-management: approved → verified` (`docs/plans/feature-10-about-story-content-management.md`; committed as `3e3a776`).
 - `feature-11-gallery-management: approved → verified` (`docs/plans/feature-11-gallery-management.md`; committed as `8f51d70`).
 - `feature-12-contact-location-hours: approved → verified` (`docs/plans/feature-12-contact-location-hours.md`; committed as `54423ab`).
-- `feature-13-public-layout-navigation-footer: approved → verified` (`docs/plans/feature-13-public-layout-navigation-footer.md`; implemented this session; uncommitted).
+- `feature-13-public-layout-navigation-footer: approved → verified` (`docs/plans/feature-13-public-layout-navigation-footer.md`; committed as `81ec957`).
+- `feature-14-public-homepage: approved → verified` (`docs/plans/feature-14-public-homepage.md`; implemented/verified; uncommitted).
+- `public-ui-visual-pass: approved → verified` (`docs/plans/public-ui-visual-pass.md`; owner-approved design/implementation in chat; uncommitted).
 
 ## Current task / latest handoff
-- Status: Feature 13 (public website layout, navigation, and footer) implemented and verified by agent-run checks; **not committed**. Features 1-12 are committed.
-- Feature 13 adds: shared public shell in `app/(site)/layout.tsx` (force-dynamic) with skip link/main landmark, CMS-driven `SiteHeader` (logo/name + enabled nav + mobile toggle) and `SiteFooter` (contact/social/opening-hours/notice + discreet `/login` link). Nav config enables only implemented routes (`/`, `/about`); Menu/Gallery/Contact remain disabled config entries for Features 15/17/18.
-- Modified tracked path (current uncommitted worktree): `app/(site)/layout.tsx`.
-- New/untracked paths (current uncommitted worktree): `components/site/mobile-nav.tsx`, `components/site/public-nav.ts`, `components/site/site-footer.tsx`, `components/site/site-header.tsx`, `docs/plans/feature-13-public-layout-navigation-footer.md`, `tests/site-layout.test.tsx`.
-- Checks I ran this session (Feature 13):
-  - `pnpm exec vitest run tests/site-layout.test.tsx` → exit 0 (1 file / 8 tests).
-  - Full `pnpm run verify` → exit 0 (43 files / 304 tests; lint 0 errors/13 warnings; typecheck clean; build passed).
-- Owner-reported checks (not commands I ran): none this session. Owner said "save all is good" (handoff instruction), not a manual browser checklist report.
+- Status: Feature 14 + public UI visual pass + dark mode are implemented and verified by agent-run checks; **not committed**. Features 1-13 are committed.
+- Feature 14: polished CMS-driven public homepage (`app/(site)/page.tsx`) with safe CTA/link handling, section order/visibility, featured-item eligibility via existing public-safe read, no broken placeholder routes, and new `tests/public-homepage.test.tsx`.
+- Public UI visual pass (owner-approved design): applied CoffeeShop token palette in `app/globals.css` (`paper #FAF8F4`, `ink #1F1B17`, `espresso #5B3A2E`, `moss #6E7A5A`, `line #D9D2C8`), Fraunces headings + Geist Sans body in `app/layout.tsx`, calm styled public shell/header/footer/mobile nav, homepage/about visual refresh, `components/site/reveal.tsx` (Motion reveal; reduced-motion-safe), gentle hover movement/zoom on cards/buttons. Sliding menu-category highlight deferred to Feature 15.
+- Dark mode (owner-approved, `next-themes` installed): warm brown dark tokens in `app/globals.css` (not pure black), `components/site/theme-provider.tsx` (`class`, default `system`), root layout wrapped with provider + `suppressHydrationWarning`, public header `components/site/theme-toggle.tsx` toggle, `tests/theme-toggle.test.tsx`. Admin not redesigned but inherits theme tokens.
+- Modified tracked paths (current uncommitted worktree): `app/(site)/about/page.tsx`, `app/(site)/page.tsx`, `app/globals.css`, `app/layout.tsx`, `components/site/mobile-nav.tsx`, `components/site/site-footer.tsx`, `components/site/site-header.tsx`, `package.json`, `pnpm-lock.yaml`, `tests/public-about-page.test.tsx`, `tests/setup.ts`.
+- New/untracked paths (current uncommitted worktree): `components/site/reveal.tsx`, `components/site/theme-provider.tsx`, `components/site/theme-toggle.tsx`, `docs/plans/feature-14-public-homepage.md`, `docs/plans/public-ui-visual-pass.md`, `tests/public-homepage.test.tsx`, `tests/theme-toggle.test.tsx`.
+- Checks I ran this session (latest): focused public tests exit 0 (3 files / 17 tests for homepage/about/layout) and theme-toggle smoke exit 0 (2 files / 9 tests including layout). Full `pnpm run verify` → exit 0 (45 files / 312 tests; lint 0 errors/13 warnings; typecheck clean; build passed).
+- Owner-reported checks (not commands I ran): none this session. No manual browser smoke reported for Features 11–14, visual pass, or dark mode.
 - Blockers / known issues:
-  - Feature 13 code is uncommitted (dirty worktree).
-  - Manual browser smoke for Features 11, 12, and 13 not reported by owner.
-  - Public page-specific UI (homepage/about/menu/gallery/contact pages) still minimal/functional; Features 14–18/19/21 polish pending.
+  - Feature 14 + visual pass + dark mode changes are uncommitted (dirty worktree).
+  - Manual browser smoke not reported (especially `/`, `/about`, mobile nav/skip link/footer, theme toggle persistence/system mode, reduced-motion behavior, and prior `/admin/gallery` + `/admin/contact`).
+  - Public menu/gallery/contact pages still missing (Features 15/17/18); nav links remain disabled by design.
+  - Sliding menu-category highlight is deferred to Feature 15.
+  - `components/site/homepage-hero.tsx` not created (hero reveal handled directly in `app/(site)/page.tsx` via `Reveal`).
   - Currency is hardcoded to `USD` constant (`validations/menu-item.ts`); confirm before real data.
   - Feature 4 plan file header still says `approved` while memory indicates verified — reconcile when convenient.
   - `assertSameOrigin()` exported for future mutating Route Handlers but no mutating production Route Handler uses it yet. `/media/[filename]` is intentional public read-only GET.
@@ -82,4 +86,4 @@
   - Login timing side channel for unknown emails remains (low priority). Rate limiting is single-process, per-email.
   - Documentation inconsistency not changed: `WORKFLOW.md` and `project-overview.md` reference `docs/specs/`, while `AGENTS.md` and plans use `docs/plans/`.
   - No real-DB integration tests.
-- Next concrete step: owner manual browser smoke for `/admin/gallery`, `/admin/contact`, and public shell (`/`, `/about`, mobile nav/skip link/footer). After acceptance, commit Feature 13. Then plan/implement next roadmap feature via `/architect` (Feature 14 depends on 9/13; Feature 15 depends on 7/8/13). Run `/review` before/with commits as desired for schema/content-surface changes already landed.
+- Next concrete step: owner manual browser smoke for `/`, `/about` (desktop/mobile), theme toggle/light/dark/system behavior, hover/motion/reduced-motion, and prior `/admin/gallery` + `/admin/contact`. After acceptance, commit the current uncommitted work. Then plan/implement next roadmap feature via `/architect` (Feature 15 depends on 7/8/13 and should include menu-category sliding highlight). Run `/review` before/with commits as desired.

@@ -34,7 +34,7 @@ export function MobileNav({ items }: { items: PublicNavItem[] }) {
         aria-expanded={open}
         aria-controls="public-mobile-nav"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center rounded-md border px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-secondary active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {open ? "Close" : "Menu"}
       </button>
@@ -43,9 +43,9 @@ export function MobileNav({ items }: { items: PublicNavItem[] }) {
         <nav
           id="public-mobile-nav"
           aria-label="Mobile primary"
-          className="absolute left-0 right-0 top-full z-20 border-b bg-background px-6 py-4 shadow-sm"
+          className="absolute left-0 right-0 top-full z-20 border-b bg-background px-4 py-4 shadow-sm sm:px-6"
         >
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-1">
             {items.map((item) => {
               const active = item.href === "/" ? pathname === "/" : pathname === item.href;
               return (
@@ -55,8 +55,8 @@ export function MobileNav({ items }: { items: PublicNavItem[] }) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setOpen(false)}
                     className={[
-                      "block rounded-sm py-1 text-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      active ? "font-medium text-foreground" : "text-muted-foreground",
+                      "flex min-h-11 items-center rounded-sm px-2 text-sm font-medium transition-colors duration-200 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      active ? "bg-secondary text-foreground" : "text-muted-foreground",
                     ].join(" ")}
                   >
                     {item.label}
