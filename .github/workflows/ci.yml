@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+
+    env:
+      # CI-only placeholders. No real secrets. Tests mock the database and
+      # production secrets must never be committed.
+      DATABASE_URL: mysql://root:placeholder@127.0.0.1:3306/coffeeshop_ci
+      JWT_SECRET: ci_placeholder_secret_32_bytes_minimum_value_0000
+      JWT_ISSUER: coffeeshop
+      JWT_AUDIENCE: coffeeshop-admin
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+
+      - name: Run verification gate
+        run: pnpm verify
