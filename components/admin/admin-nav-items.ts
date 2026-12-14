@@ -1,0 +1,19 @@
+export type AdminNavItem = {
+  label: string;
+  href?: string;
+  ready: boolean;
+};
+
+// Only Dashboard is implemented now. Future sections are listed so the admin
+// can see what's coming, but they are not links until their feature exists.
+export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
+  { label: "Dashboard", href: "/admin", ready: true },
+  { label: "Site settings", ready: false },
+  { label: "Media", ready: false },
+  { label: "Menu categories", ready: false },
+  { label: "Menu items", ready: false },
+  { label: "Homepage", ready: false },
+  { label: "About page", ready: false },
+  { label: "Gallery", ready: false },
+  { label: "Contact details", ready: false },
+];

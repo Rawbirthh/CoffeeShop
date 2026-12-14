@@ -7,7 +7,7 @@
 - Product: responsive coffee shop marketing/menu website plus protected admin CMS. Out of scope: cart, checkout, payments, delivery, customer accounts, orders, inventory, reservations. Product truth: `project-overview.md`.
 - Stack (confirmed from installed files + Feature 1 audit): Next.js 16.5.1 App Router, React 19.3.1, TypeScript 5.9, Tailwind CSS v4, shadcn/ui, `motion`, `lucide-react`, Zod 4, Prisma 7.10.1 with `@prisma/adapter-mariadb`, MySQL/MariaDB on XAMPP port 3309, `jose` 6, `argon2` 0.45, Vitest 5 + React Testing Library, pnpm 12.23.0. Node floor ≥24.7 (argon2); pnpm ≥12.
 - Architecture: simple MVC. View = `app/`; Controller = Server Actions in `actions/`; Validation = `validations/`; Model = plain Prisma functions in `models/`; infrastructure = `lib/prisma.ts`, `lib/auth.ts`, `lib/session.ts`. No services, repositories, hooks, or barrel files.
-- Current slice: public `/`, `/login`, protected `/admin` dashboard, secure login/logout, one-time admin seed. CMS content features remain roadmap only. Feature 3 hardened session rotation/cleanup and added authorization-regression tests; no new screens.
+- Current slice: public `/`, `/login`, protected `/admin` workspace shell + dashboard, secure login/logout, one-time admin seed. CMS content features remain roadmap only (dashboard shows coming-soon labels, no fake routes).
 
 ## Confirmed security decisions
 - Argon2id (`argon2`) with OWASP minimum 19 MiB / 2 iterations / parallelism 1, centralized in `lib/auth.ts`.
@@ -24,38 +24,36 @@
 
 ## Testing gate
 - `pnpm run verify` = `pnpm run test` (`vitest run`) → `pnpm run lint` (`eslint`) → `pnpm run typecheck` (`tsc --noEmit`) → `pnpm run build` (`next build`).
-- Latest full gate run by me (post-review fixes, this session): **exit 0** — 6 files / 68 tests passed, lint clean, typecheck clean, production build passed (`/`, `/login`, `/_not-found` static; `/admin` dynamic).
-- `pnpm exec prisma validate` → exit 0 (this session). `prisma migrate status` not run (needs the owner's configured database).
-- A feature is not `verified` unless its required automated tests exist and pass. Feature 2/3 auth/session/authorization cases are covered by mocked-Prisma Vitest tests; no real-DB integration tests.
+- Latest full gate run by me (Feature 4 implementation, this session): **exit 0** — 7 files / 76 tests passed, lint clean, typecheck clean, production build passed (`/`, `/login`, `/_not-found` static; `/admin` dynamic).
+- `pnpm exec prisma validate` was not re-run this session (no schema change). Previous session: exit 0.
+- A feature is not `verified` unless its required automated tests exist and pass. Feature 2/3 auth/session/authorization cases are covered by mocked-Prisma Vitest tests; no real-DB integration tests. Feature 4 has RTL/jsdom UI tests for nav/dashboard plus existing server-side guard coverage.
 
 ## Confirmed workflow
 - `/architect` writes `docs/plans/<slug>.md` and waits for approval; `/develop` implements only an approved plan. Anything touching >~3 files or the DB should be architected first.
 - `/remember save` writes this file; `/remember restore` verifies only what it points to and then stops.
 - Owner prefers explicit `go` before installs/migrations; installs and migrations still use their own permission prompts.
 - Build-script approvals in `pnpm-workspace.yaml` are limited to `argon2`, `@prisma/engines`, `prisma`, `esbuild` (owner-approved).
-- Owner explicitly approved the Feature 1 and Feature 2 plans in chat and asked for implementation; after the review the owner said "fix what need to be fix" and those fixes were applied and gated.
+- Owner approved Feature 1-4 plans in chat and asked for implementation. Feature 3 was committed as `4cc892e`.
 
 ## Plans
 - `setup: approved (in-chat numbered plan after owner said "go"; no docs/plans file) → implemented; gate green`.
 - `feature-1-foundation-audit: approved → verified` (`docs/plans/feature-1-foundation-audit.md`; committed as `3c14d59`).
 - `feature-2-admin-auth-lifecycle: approved → verified` (`docs/plans/feature-2-admin-auth-lifecycle.md`; committed as `8a825ed`).
-- `feature-3-admin-authorization-session-security: approved → verified` (`docs/plans/feature-3-admin-authorization-session-security.md`; status `verified` with section 9 verification record; changes currently uncommitted).
+- `feature-3-admin-authorization-session-security: approved → verified` (`docs/plans/feature-3-admin-authorization-session-security.md`; committed as `4cc892e`).
+- `feature-4-admin-shell-dashboard: approved → verified` (`docs/plans/feature-4-admin-shell-dashboard.md`; status `verified` with section 9 verification record; changes currently uncommitted).
 
 ## Current task / latest handoff
-- Status: Feature 3 approved, implemented, reviewed, and verified. Feature 2 is committed as `8a825ed` (clean at start of this session's code work). Current Feature 3 changes are uncommitted.
-- Modified paths (uncommitted): `lib/session.ts`, `tests/auth.test.ts`, `tests/session.test.ts`.
-- New/untracked paths (uncommitted): `docs/plans/feature-3-admin-authorization-session-security.md`, `tests/admin-authorization.test.ts`.
+- Status: Feature 4 approved, implemented, and verified. No auth/session/schema changes in Feature 4. Feature 3 is committed (`4cc892e`).
+- Modified paths (uncommitted): `app/admin/layout.tsx`, `app/admin/page.tsx`.
+- New/untracked paths (uncommitted): `components/admin/admin-dashboard.tsx`, `components/admin/admin-nav-items.ts`, `components/admin/admin-nav.tsx`, `docs/plans/feature-4-admin-shell-dashboard.md`, `tests/admin-shell.test.tsx`, `memory.md`.
 - Checks I ran this session:
-  - `pnpm verify` → exit 0 (multiple runs: after implementation, before review, after post-review fixes). Final run: 6 files / 68 tests passed, ESLint clean, `tsc --noEmit` clean, `next build` passed (`/`, `/login`, `/_not-found` static; `/admin` dynamic).
-  - `pnpm exec prisma validate` → exit 0.
-  - `git status --short` / `git diff --stat` / `git log --oneline -3` inspected (5 paths as listed; 3 tracked files changed, 115 insertions / 2 deletions at final diff).
-  - Read-only `code-reviewer` subagent (no edits): no 🔴; 🟡 shallow/vacuous guard-coverage test; 🔵 same-origin host-only/unused-in-production note, rotation lockout-on-failure/cleanup-scope note, pattern-test labeling. Subagent ran `pnpm exec vitest run` and `pnpm exec tsc --noEmit` (both exit 0) and read-only inspection. I fixed the 🟡 and implemented the 🔵 items, then reran full `pnpm verify` (exit 0).
-- Owner-reported checks (not commands I ran):
-  - This session: owner approved Feature 3 plan and asked to implement it; then asked to fix the review's "Should Fix" and implement "Suggestion"s. No manual browser checks were reported.
-  - Earlier: Feature 2 owner-reported items remain as previously recorded (no successful seed reported; no manual browser checklist reported).
+  - `pnpm verify` → exit 0 (first full run failed in `tests/admin-shell.test.tsx` due to missing RTL cleanup/multiple rendered elements and two over-broad assertions; fixed tests, reran full gate). Final run: 7 files / 76 tests passed, ESLint clean, `tsc --noEmit` clean, `next build` passed (`/`, `/login`, `/_not-found` static; `/admin` dynamic).
+  - `git status --short` / `git diff --stat` inspected (7 paths; 2 tracked files changed, 31 insertions / 22 deletions in tracked diff).
+- Owner-reported checks (not commands I ran): none this session. No manual browser checklist reported for Feature 3 or Feature 4.
 - Blockers / known issues:
-  - `assertSameOrigin()` is exported for future mutating Route Handlers but no production Route Handler uses it yet (none exist). The guard-coverage test now scans admin `route.ts`/actions/pages per exported async function.
+  - Manual browser smoke still unverified (layout, contrast, focus visibility, 360px responsiveness, real login/logout flow). Feature 3 and Feature 4 manual checklists remain owner-pending.
+  - `assertSameOrigin()` is exported for future mutating Route Handlers but no production Route Handler uses it yet.
   - Login timing side channel for unknown emails remains (low priority). Rate limiting is single-process, per-email (can lock one account for 15 min); spoofable forwarding headers are not trusted.
-  - Documentation inconsistency not changed: `WORKFLOW.md` and `project-overview.md` reference `docs/specs/`, while `AGENTS.md` and the plans use `docs/plans/`.
-  - No browser smoke test by me; layout, contrast, focus visibility and 360px responsiveness are unverified. No real-DB integration tests. jsdom 31 warns it prefers Node ≥24.15 (current Node 24.13; tests pass). Vite warns `vite-tsconfig-paths` is now native (pre-existing).
-- Next concrete step: owner runs the 7-step manual browser checklist in `docs/plans/feature-3-admin-authorization-session-security.md` section 7 and reports results; commit the 5 Feature 3 paths; then `/architect` Feature 4 (admin application shell and dashboard) with approval before development. Run `/remember save` after the manual checks/commit.
+  - Documentation inconsistency not changed: `WORKFLOW.md` and `project-overview.md` reference `docs/specs/`, while `AGENTS.md` and plans use `docs/plans/`.
+  - No real-DB integration tests. jsdom 31 warns it prefers Node ≥24.15 (current Node 24.13; tests pass). Vite warns `vite-tsconfig-paths` is now native (pre-existing).
+- Next concrete step: owner runs manual browser checklist in `docs/plans/feature-4-admin-shell-dashboard.md` section 7 (and Feature 3 checklist if desired); commit the Feature 4 paths; then `/architect` Feature 5 (media library and secure image uploads) with approval before development. Run `/remember save` after manual checks/commit.
