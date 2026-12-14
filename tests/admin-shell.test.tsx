@@ -38,7 +38,6 @@ describe("AdminNav", () => {
 
     const comingSoon = [
       "Site settings",
-      "Media",
       "Menu categories",
       "Menu items",
       "Homepage",
@@ -54,6 +53,12 @@ describe("AdminNav", () => {
 
     // Each coming-soon item shows a Soon marker.
     expect(screen.getAllByText("Soon")).toHaveLength(comingSoon.length);
+  });
+
+  it("shows Media as a real link when the feature is ready", () => {
+    render(<AdminNav />);
+
+    expect(screen.getByRole("link", { name: "Media" }).getAttribute("href")).toBe("/admin/media");
   });
 
   it("marks the current dashboard route as active", () => {

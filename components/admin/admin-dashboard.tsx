@@ -2,7 +2,6 @@ import Link from "next/link";
 
 const COMING_SOON = [
   "Site settings",
-  "Media uploads",
   "Menu categories",
   "Menu items",
   "Homepage content",

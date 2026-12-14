@@ -1,4 +1,4 @@
-# CoffeeShop — coffee shop website and protected admin CMS
+﻿# CoffeeShop â€” coffee shop website and protected admin CMS
 
 CoffeeShop is a small, content-managed marketing and menu website for one coffee shop, plus a protected admin area for the people who manage that content. The public site is what customers see; the admin app lets authorized staff update the site without editing source code.
 
@@ -31,14 +31,22 @@ Out of scope for the initial roadmap: shopping cart, checkout, online payment, d
 - **Security headers:** frame protection, MIME sniffing, referrer policy, and a CSP are set in `next.config.ts`.
 - **Automated tests:** Vitest covers Argon2id hashing, valid/tampered/expired/wrong-issuer/wrong-audience/missing-claim JWTs, and login validation failures. Tests run in one-shot mode; browser E2E is deliberately not installed.
 
+## Media storage
+
+- Admins upload images from /admin/media (protected by equireAdmin()).
+- Allowed formats: JPEG, PNG, WebP. Max size: 5 MB. Real type is detected from file bytes (magic numbers), not browser MIME/extension.
+- Files are stored privately in storage/uploads/media/ (outside public/) with opaque UUID filenames. Metadata is stored in the Media table.
+- Images are served by the controlled read route /media/[filename], which only serves files that match a Media DB record.
+- Delete is blocked when a media record is still referenced by site content (reference checks are extended by later CMS features).
+
 ## Feature roadmap
 
 Implemented one feature at a time, in the order defined in `project-overview.md`:
 
-1. **Phase 0 — Foundation and security:** project foundation, administrator authentication, authorization/session security, admin shell (this repository's current slice).
-2. **Phase 1 — CMS:** media library, site identity/settings, menu categories, menu items with prices/availability, homepage content, about/story, gallery, contact/location/hours.
-3. **Phase 2 — Public website:** layout/navigation/footer, homepage, menu, about, gallery, contact page.
-4. **Phase 3 — Polish:** metadata/social sharing, optional customer contact form + admin inbox, final accessibility/performance/security hardening.
+1. **Phase 0 â€” Foundation and security:** project foundation, administrator authentication, authorization/session security, admin shell (this repository's current slice).
+2. **Phase 1 â€” CMS:** media library, site identity/settings, menu categories, menu items with prices/availability, homepage content, about/story, gallery, contact/location/hours.
+3. **Phase 2 â€” Public website:** layout/navigation/footer, homepage, menu, about, gallery, contact page.
+4. **Phase 3 â€” Polish:** metadata/social sharing, optional customer contact form + admin inbox, final accessibility/performance/security hardening.
 
 ## Architecture
 
@@ -62,7 +70,7 @@ Next.js 16 App Router (Server Components by default)
 
 Design rules:
 
-- Data flows one way: **page/form → Server Action → Zod validation → model → database**.
+- Data flows one way: **page/form â†’ Server Action â†’ Zod validation â†’ model â†’ database**.
 - Prisma is called only from `models/` and the explicit auth/session helpers in `lib/`.
 - Every admin page and every protected Server Action calls `requireAdmin()` itself. A layout check alone is never authorization.
 - Authorization always uses the current database role and active state, never a role claim from the JWT.
@@ -94,7 +102,7 @@ Laravel comparison: a model function is roughly an Eloquent query, a Server Acti
 
 | Layer | Technology |
 |---|---|
-| Runtime / language | Node.js 24 (argon2 needs ≥ 24.7), TypeScript strict |
+| Runtime / language | Node.js 24 (argon2 needs â‰¥ 24.7), TypeScript strict |
 | Framework | Next.js 16.5.1, App Router, React 19, Turbopack |
 | Styling | Tailwind CSS v4, shadcn/ui, CSS tokens in `app/globals.css` |
 | Motion / icons | `motion` (from `motion/react`), `lucide-react` |
@@ -109,7 +117,7 @@ Laravel comparison: a model function is roughly an Eloquent query, a Server Acti
 
 ### Prerequisites
 
-- Node.js ≥ 24.7 and pnpm ≥ 12 (`corepack enable` if needed).
+- Node.js â‰¥ 24.7 and pnpm â‰¥ 12 (`corepack enable` if needed).
 - XAMPP with MySQL/MariaDB started on **port 3309**.
 - A MySQL database named `coffeeshop` (create it in phpMyAdmin before migrating).
 
@@ -187,7 +195,7 @@ There are no `NEXT_PUBLIC_` secrets, no refresh tokens, no Redis, and no separat
 | `pnpm test:watch` | Run Vitest in watch mode during development. |
 | `pnpm typecheck` | Run `tsc --noEmit`. |
 | `pnpm run db:seed` | One-time interactive admin creation. |
-| `pnpm run verify` | Run tests → lint → typecheck → build in sequence. |
+| `pnpm run verify` | Run tests â†’ lint â†’ typecheck â†’ build in sequence. |
 
 ### Prisma workflow
 
@@ -219,7 +227,7 @@ Vitest does not execute async Server Components as full browser flows. Tests the
 3. Wrong email/password shows only `Invalid email or password.` (no account-existence hint).
 4. Correct seeded admin credentials reach `/admin`.
 5. Log out returns to `/login`; revisiting `/admin` redirects again.
-6. DevTools → Application → Cookies: `coffeeshop_session` is HttpOnly, `SameSite=Lax`, path `/`, and Secure in production.
+6. DevTools â†’ Application â†’ Cookies: `coffeeshop_session` is HttpOnly, `SameSite=Lax`, path `/`, and Secure in production.
 7. Check `/login` at mobile width and with keyboard-only focus.
 
 ## Limitations
@@ -228,14 +236,15 @@ Vitest does not execute async Server Components as full browser flows. Tests the
 - Login rate limiting is in-memory and single-process only. A multi-instance deployment needs a shared store; the rate key currently trusts `x-forwarded-for` and should be tied to a trusted proxy source.
 - The CSP keeps `'unsafe-inline'` for Next.js inline bootstraps. This trade-off is documented in `next.config.ts`; nonce-based CSP is future hardening.
 - No browser E2E framework, Redis, workers, or email delivery is included by design.
-- `jsdom 31` prefers Node ≥ 24.15 while the documented floor here is 24.7; the current test suite passes on Node 24.13. Updating Node later removes the warning.
+- `jsdom 31` prefers Node â‰¥ 24.15 while the documented floor here is 24.7; the current test suite passes on Node 24.13. Updating Node later removes the warning.
 - The public home page is an intentional static placeholder until the content features are built.
 
 ## Docs
 
-- `project-overview.md` — product scope, business rules, and feature roadmap.
-- `AGENTS.md` — engineering rules, security requirements, and test gate.
-- `WORKFLOW.md` — first-time and feature-by-feature OpenCode workflow.
-- `.opencode/commands/` — `/setup`, `/architect`, `/develop`, `/review`, `/remember`, `/explain`, `/design`.
-- `.opencode/skills/` — `nextjs-mvc`, `admin-cms`, and `ui-design` implementation guidance.
-- `memory.md` — session handoff read with `/remember restore` and written with `/remember save`.
+- `project-overview.md` â€” product scope, business rules, and feature roadmap.
+- `AGENTS.md` â€” engineering rules, security requirements, and test gate.
+- `WORKFLOW.md` â€” first-time and feature-by-feature OpenCode workflow.
+- `.opencode/commands/` â€” `/setup`, `/architect`, `/develop`, `/review`, `/remember`, `/explain`, `/design`.
+- `.opencode/skills/` â€” `nextjs-mvc`, `admin-cms`, and `ui-design` implementation guidance.
+- `memory.md` â€” session handoff read with `/remember restore` and written with `/remember save`.
+

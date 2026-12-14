@@ -9,7 +9,7 @@ export type AdminNavItem = {
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", ready: true },
   { label: "Site settings", ready: false },
-  { label: "Media", ready: false },
+  { label: "Media", href: "/admin/media", ready: true },
   { label: "Menu categories", ready: false },
   { label: "Menu items", ready: false },
   { label: "Homepage", ready: false },
