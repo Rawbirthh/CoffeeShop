@@ -12,13 +12,26 @@ export const SESSION_COOKIE = "coffeeshop_session";
 // Create a database session row, sign a JWT containing only sub + sid,
 // and store that JWT in a server-set HttpOnly cookie. Never client storage.
 export async function createSession(userId: number): Promise<void> {
-  const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + SESSION_MAX_AGE_SECONDS * 1000);
 
+  // Create the new session first: if insert/signing fails, existing sessions
+  // remain valid (fail closed without locking the admin out). Then revoke this
+  // user's other active sessions so a fresh sign-in ends older ones. The user id
+  // comes from the verified login, never from the browser.
   const session = await prisma.session.create({
     data: { userId, expiresAt },
   });
 
   const token = await signSessionToken({ userId, sessionId: session.id });
+
+  await prisma.session.updateMany({
+    where: { userId, revokedAt: null, id: { not: session.id } },
+    data: { revokedAt: now },
+  });
+  await prisma.session.deleteMany({
+    where: { expiresAt: { lt: now } },
+  });
 
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -72,4 +85,20 @@ export async function requireAdmin(): Promise<{ id: number }> {
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/login");
   return admin;
+}
+
+// Server Actions already compare Origin with Host before running. Custom Route
+// Handlers that mutate cookie-authenticated state must call this themselves.
+// A trusted reverse proxy must preserve the public Host header; do not widen
+// this by trusting a client-supplied X-Forwarded-For or X-Forwarded-Host.
+export function assertSameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  if (!origin || !host) return false;
+
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false; // a malformed Origin fails closed
+  }
 }

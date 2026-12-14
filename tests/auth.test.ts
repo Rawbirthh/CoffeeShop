@@ -65,7 +65,11 @@ describe("session JWT", () => {
 
   it("rejects a tampered token", async () => {
     const token = await signSessionToken({ userId: 7, sessionId: "session-123" });
-    const tampered = token.slice(0, -2) + "xx";
+    // Flip the first signature character: changing trailing base64url chars
+    // can leave the decoded bytes (and therefore the signature) unchanged.
+    const [header, payload, signature] = token.split(".");
+    const first = signature[0] === "A" ? "B" : "A";
+    const tampered = `${header}.${payload}.${first}${signature.slice(1)}`;
     await expect(verifySessionToken(tampered)).resolves.toBeNull();
   });
 

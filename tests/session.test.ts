@@ -1,3 +1,5 @@
+// @vitest-environment node
+// The same-origin helper uses the platform Request/Headers globals.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -7,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   sessionCreate: vi.fn(),
   sessionFindUnique: vi.fn(),
   sessionUpdateMany: vi.fn(),
+  sessionDeleteMany: vi.fn(),
   signSessionToken: vi.fn(),
   verifySessionToken: vi.fn(),
 }));
@@ -19,6 +22,7 @@ vi.mock("@/lib/prisma", () => ({
       create: mocks.sessionCreate,
       findUnique: mocks.sessionFindUnique,
       updateMany: mocks.sessionUpdateMany,
+      deleteMany: mocks.sessionDeleteMany,
     },
   },
 }));
@@ -30,6 +34,7 @@ vi.mock("@/lib/auth", () => ({
 
 import {
   SESSION_COOKIE,
+  assertSameOrigin,
   createSession,
   getCurrentAdmin,
   requireAdmin,
@@ -58,6 +63,7 @@ beforeEach(() => {
   mocks.sessionCreate.mockResolvedValue({ id: SESSION_ID });
   mocks.sessionFindUnique.mockResolvedValue(liveSession());
   mocks.sessionUpdateMany.mockResolvedValue({ count: 1 });
+  mocks.sessionDeleteMany.mockResolvedValue({ count: 0 });
 });
 
 describe("createSession", () => {
@@ -86,6 +92,41 @@ describe("createSession", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("creates the new session, revokes other active sessions, and deletes expired rows", async () => {
+    await createSession(7);
+
+    expect(mocks.sessionCreate).toHaveBeenCalledWith({
+      data: { userId: 7, expiresAt: expect.any(Date) },
+    });
+    expect(mocks.sessionUpdateMany).toHaveBeenCalledWith({
+      where: { userId: 7, revokedAt: null, id: { not: SESSION_ID } },
+      data: { revokedAt: expect.any(Date) },
+    });
+    expect(mocks.sessionDeleteMany).toHaveBeenCalledWith({
+      where: { expiresAt: { lt: expect.any(Date) } },
+    });
+    // Create before revocation: a create/sign failure must not lock the admin out.
+    expect(mocks.sessionCreate.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.sessionUpdateMany.mock.invocationCallOrder[0],
+    );
+    expect(mocks.sessionCreate.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.sessionDeleteMany.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("makes the previous session id unusable after rotation", async () => {
+    await createSession(7);
+
+    mocks.verifySessionToken.mockReturnValue({ userId: 7, sessionId: "old-session" });
+    mocks.sessionFindUnique.mockResolvedValue({
+      ...liveSession(),
+      id: "old-session",
+      revokedAt: new Date(),
+    });
+
+    expect(await getCurrentAdmin()).toBeNull();
   });
 });
 
@@ -161,5 +202,44 @@ describe("requireAdmin", () => {
     await requireAdmin();
 
     expect(mocks.redirect).toHaveBeenCalledWith("/login");
+  });
+});
+
+describe("assertSameOrigin", () => {
+  function mutationRequest(origin?: string, host = "example.com", extra: Record<string, string> = {}) {
+    const headers = new Headers(extra);
+    headers.set("host", host);
+    if (origin !== undefined) headers.set("origin", origin);
+    return new Request("https://example.com/admin", { method: "POST", headers });
+  }
+
+  it("accepts a mutation whose Origin host matches Host", () => {
+    expect(assertSameOrigin(mutationRequest("https://example.com"))).toBe(true);
+    expect(assertSameOrigin(mutationRequest("https://example.com:8443", "example.com:8443"))).toBe(true);
+  });
+
+  // Host-only comparison matches Next.js's own Origin-vs-Host check.
+  it("accepts same host when the scheme differs (host comparison only)", () => {
+    expect(assertSameOrigin(mutationRequest("http://example.com", "example.com"))).toBe(true);
+  });
+
+  it.each([
+    ["a cross-site Origin", mutationRequest("https://evil.com")],
+    ["a missing Origin", mutationRequest()],
+    ["the literal null Origin", mutationRequest("null")],
+    ["a malformed Origin", mutationRequest("not-a-url")],
+    [
+      "a spoofed forwarding header",
+      mutationRequest("https://evil.com", "example.com", { "x-forwarded-for": "example.com" }),
+    ],
+  ])("rejects %s", (_label, request) => {
+    expect(assertSameOrigin(request)).toBe(false);
+  });
+
+  it("fails closed when Host is missing", () => {
+    const noHost = {
+      headers: { get: (name: string) => (name === "origin" ? "https://example.com" : null) },
+    } as unknown as Request;
+    expect(assertSameOrigin(noHost)).toBe(false);
   });
 });
