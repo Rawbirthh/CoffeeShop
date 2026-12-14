@@ -104,9 +104,7 @@ export function updateCategoryOrder(id: number, displayOrder: number) {
   });
 }
 
-// No MenuItem table exists yet (Feature 8). This guard point makes the
-// "no hard delete of referenced category" rule explicit and testable.
-export async function countMenuItemsForCategory(categoryId: number): Promise<number> {
-  void categoryId;
-  return 0;
+// Real reference count (Feature 8). Used to keep category deletion/deactivation rules honest.
+export function countMenuItemsForCategory(categoryId: number) {
+  return prisma.menuItem.count({ where: { categoryId } });
 }

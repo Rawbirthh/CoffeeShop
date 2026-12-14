@@ -4,6 +4,7 @@ const { mockPrisma } = vi.hoisted(() => ({
   mockPrisma: {
     siteSettings: { count: vi.fn() },
     menuCategory: { count: vi.fn() },
+    menuItem: { count: vi.fn() },
   },
 }));
 
@@ -18,15 +19,17 @@ describe("countMediaReferences", () => {
     vi.clearAllMocks();
   });
 
-  it("counts site settings and category image references", async () => {
+  it("counts site settings, category, and menu item image references", async () => {
     mockPrisma.siteSettings.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
     mockPrisma.menuCategory.count.mockResolvedValue(2);
+    mockPrisma.menuItem.count.mockResolvedValue(3);
 
     const total = await countMediaReferences(7);
 
     expect(mockPrisma.siteSettings.count).toHaveBeenCalledWith({ where: { logoMediaId: 7 } });
     expect(mockPrisma.siteSettings.count).toHaveBeenCalledWith({ where: { faviconMediaId: 7 } });
     expect(mockPrisma.menuCategory.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
-    expect(total).toBe(3);
+    expect(mockPrisma.menuItem.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
+    expect(total).toBe(6);
   });
 });

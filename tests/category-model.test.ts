@@ -9,6 +9,9 @@ const { mockPrisma } = vi.hoisted(() => ({
       update: vi.fn(),
       count: vi.fn(),
     },
+    menuItem: {
+      count: vi.fn(),
+    },
   },
 }));
 
@@ -116,8 +119,12 @@ describe("category model", () => {
     });
   });
 
-  it("returns zero menu-item references until Feature 8 adds the relation", async () => {
-    await expect(countMenuItemsForCategory(7)).resolves.toBe(0);
-    expect(mockPrisma.menuCategory.count).not.toHaveBeenCalled();
+  it("counts menu items referencing a category", async () => {
+    mockPrisma.menuItem.count.mockResolvedValue(4);
+
+    await expect(countMenuItemsForCategory(7)).resolves.toBe(4);
+    expect(mockPrisma.menuItem.count).toHaveBeenCalledWith({
+      where: { categoryId: 7 },
+    });
   });
 });

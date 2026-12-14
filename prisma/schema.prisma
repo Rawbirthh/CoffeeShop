@@ -54,6 +54,7 @@ model Media {
   logoForSettings    SiteSettings[] @relation("SiteSettingsLogo")
   faviconForSettings SiteSettings[] @relation("SiteSettingsFavicon")
   categoryImages     MenuCategory[] @relation("MenuCategoryImage")
+  menuItemImages     MenuItem[]     @relation("MenuItemImage")
 }
 
 // Singleton row for global site identity/branding. Admin edits it; public reads it.
@@ -73,16 +74,43 @@ model SiteSettings {
 
 // Admin-managed menu category. Feature 15 will show only active categories publicly.
 model MenuCategory {
-  id           Int      @id @default(autoincrement())
-  name         String   @unique
-  slug         String   @unique
-  description  String   @default("")
+  id           Int        @id @default(autoincrement())
+  name         String     @unique
+  slug         String     @unique
+  description  String     @default("")
   imageMediaId Int?
-  imageMedia   Media?   @relation("MenuCategoryImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
-  isActive     Boolean  @default(true)
-  displayOrder Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  imageMedia   Media?     @relation("MenuCategoryImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  isActive     Boolean    @default(true)
+  displayOrder Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  menuItems    MenuItem[]
 
   @@index([isActive, displayOrder])
+}
+
+// Admin-managed menu item. Feature 15 will show only visible, non-archived items
+// in active categories; availability is shown as a label, not stock tracking.
+model MenuItem {
+  id               Int          @id @default(autoincrement())
+  name             String
+  slug             String       @unique
+  shortDescription String
+  longDescription  String       @default("") @db.Text
+  price            Decimal      @db.Decimal(10, 2)
+  currency         String       @default("USD") @db.VarChar(3)
+  categoryId       Int
+  category         MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  imageMediaId     Int?
+  imageMedia       Media?       @relation("MenuItemImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  isVisible        Boolean      @default(true)
+  isAvailable      Boolean      @default(true)
+  isFeatured       Boolean      @default(false)
+  isArchived       Boolean      @default(false)
+  displayOrder     Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([categoryId, isVisible, isArchived, displayOrder])
+  @@index([isFeatured])
 }
