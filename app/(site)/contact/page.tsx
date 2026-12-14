@@ -1,14 +1,30 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/site/reveal";
 import { getPublicShopContact } from "@/models/shop-contact";
+import { getPublicPageMetadataByKey } from "@/models/page-metadata";
 import { getPublicSiteSettings } from "@/models/site-settings";
+import { buildPageMetadata } from "@/lib/site-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getPublicSiteSettings();
-  return {
-    title: `Contact | ${settings.siteName}`,
-    description: `Find ${settings.siteName}'s address, opening hours, and contact details.`,
-  };
+  const [settings, pageMeta] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicPageMetadataByKey("contact"),
+  ]);
+
+  return buildPageMetadata({
+    page: pageMeta,
+    defaultMeta: {
+      title: settings.defaultMetaTitle,
+      description: settings.defaultMetaDescription,
+      socialImage: settings.defaultShareImage,
+    },
+    fallback: {
+      title: "Contact",
+      description: `Find ${settings.siteName}'s address, opening hours, and contact details.`,
+    },
+    siteName: settings.siteName,
+    path: "/contact",
+  });
 }
 
 function telHref(phone: string): string {

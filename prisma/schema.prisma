@@ -53,6 +53,7 @@ model Media {
   updatedAt          DateTime          @updatedAt
   logoForSettings    SiteSettings[]    @relation("SiteSettingsLogo")
   faviconForSettings SiteSettings[]    @relation("SiteSettingsFavicon")
+  defaultShareForSettings SiteSettings[] @relation("SiteSettingsDefaultShareImage")
   categoryImages     MenuCategory[]    @relation("MenuCategoryImage")
   menuItemImages     MenuItem[]        @relation("MenuItemImage")
   heroHomepageImages HomepageContent[] @relation("HomepageHeroImage")
@@ -60,6 +61,7 @@ model Media {
   heroAboutImages    AboutContent[]    @relation("AboutHeroImage")
   aboutSectionImages AboutSection[]    @relation("AboutSectionImage")
   galleryEntries     GalleryEntry[]    @relation("GalleryEntryImage")
+  pageMetadataSocialImages PageMetadata[] @relation("PageMetadataSocialImage")
 }
 
 // Singleton row for global site identity/branding. Admin edits it; public reads it.
@@ -71,6 +73,10 @@ model SiteSettings {
   logoMedia      Media?   @relation("SiteSettingsLogo", fields: [logoMediaId], references: [id], onDelete: SetNull)
   faviconMediaId Int?
   faviconMedia   Media?   @relation("SiteSettingsFavicon", fields: [faviconMediaId], references: [id], onDelete: SetNull)
+  defaultMetaTitle       String   @default("") @db.VarChar(120)
+  defaultMetaDescription String   @default("") @db.VarChar(320)
+  defaultShareImageMediaId Int?
+  defaultShareImage      Media?   @relation("SiteSettingsDefaultShareImage", fields: [defaultShareImageMediaId], references: [id], onDelete: SetNull)
   primaryColor   String?
   accentColor    String?
   createdAt      DateTime @default(now())
@@ -247,4 +253,16 @@ model OpeningHour {
 
   @@unique([shopContactId, dayOfWeek])
   @@index([shopContactId])
+}
+
+// Per-page SEO/social metadata overrides. Public pages fall back to defaults/site content.
+model PageMetadata {
+  id               Int      @id @default(autoincrement())
+  pageKey          String   @unique @db.VarChar(40)
+  title            String   @default("") @db.VarChar(120)
+  description      String   @default("") @db.VarChar(320)
+  socialImageMediaId Int?
+  socialImage      Media?   @relation("PageMetadataSocialImage", fields: [socialImageMediaId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }

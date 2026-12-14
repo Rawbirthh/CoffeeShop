@@ -9,6 +9,7 @@ const { mockPrisma } = vi.hoisted(() => ({
     aboutContent: { count: vi.fn() },
     aboutSection: { count: vi.fn() },
     galleryEntry: { count: vi.fn() },
+    pageMetadata: { count: vi.fn() },
   },
 }));
 
@@ -23,19 +24,24 @@ describe("countMediaReferences", () => {
     vi.clearAllMocks();
   });
 
-  it("counts site settings, menu, homepage, about, and gallery image references", async () => {
-    mockPrisma.siteSettings.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
+  it("counts site settings, menu, homepage, about, gallery, and metadata image references", async () => {
+    mockPrisma.siteSettings.count
+      .mockResolvedValueOnce(1)
+      .mockResolvedValueOnce(0)
+      .mockResolvedValueOnce(1);
     mockPrisma.menuCategory.count.mockResolvedValue(2);
     mockPrisma.menuItem.count.mockResolvedValue(3);
     mockPrisma.homepageContent.count.mockResolvedValue(1);
     mockPrisma.aboutContent.count.mockResolvedValue(1);
     mockPrisma.aboutSection.count.mockResolvedValue(2);
     mockPrisma.galleryEntry.count.mockResolvedValue(4);
+    mockPrisma.pageMetadata.count.mockResolvedValue(2);
 
     const total = await countMediaReferences(7);
 
     expect(mockPrisma.siteSettings.count).toHaveBeenCalledWith({ where: { logoMediaId: 7 } });
     expect(mockPrisma.siteSettings.count).toHaveBeenCalledWith({ where: { faviconMediaId: 7 } });
+    expect(mockPrisma.siteSettings.count).toHaveBeenCalledWith({ where: { defaultShareImageMediaId: 7 } });
     expect(mockPrisma.menuCategory.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
     expect(mockPrisma.menuItem.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
     expect(mockPrisma.homepageContent.count).toHaveBeenCalledWith({
@@ -44,6 +50,7 @@ describe("countMediaReferences", () => {
     expect(mockPrisma.aboutContent.count).toHaveBeenCalledWith({ where: { heroImageMediaId: 7 } });
     expect(mockPrisma.aboutSection.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
     expect(mockPrisma.galleryEntry.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
-    expect(total).toBe(14);
+    expect(mockPrisma.pageMetadata.count).toHaveBeenCalledWith({ where: { socialImageMediaId: 7 } });
+    expect(total).toBe(17);
   });
 });

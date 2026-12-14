@@ -3,12 +3,31 @@ import Image from "next/image";
 import { MenuCategoryNav } from "@/components/site/menu-category-nav";
 import { Reveal } from "@/components/site/reveal";
 import { getPublicMenuCategories } from "@/models/category";
+import { getPublicPageMetadataByKey } from "@/models/page-metadata";
 import { getPublicSiteSettings } from "@/models/site-settings";
+import { buildPageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = {
-  title: "Menu",
-  description: "Browse our coffee shop menu by category.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [settings, pageMeta] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicPageMetadataByKey("menu"),
+  ]);
+
+  return buildPageMetadata({
+    page: pageMeta,
+    defaultMeta: {
+      title: settings.defaultMetaTitle,
+      description: settings.defaultMetaDescription,
+      socialImage: settings.defaultShareImage,
+    },
+    fallback: {
+      title: "Menu",
+      description: `Browse ${settings.siteName}'s menu by category.`,
+    },
+    siteName: settings.siteName,
+    path: "/menu",
+  });
+}
 
 function mediaPath(storedFilename: string): string {
   return `/media/${encodeURIComponent(storedFilename)}`;

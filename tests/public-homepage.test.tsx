@@ -53,6 +53,9 @@ const settings = {
   faviconMedia: null,
   primaryColor: null,
   accentColor: null,
+  defaultMetaTitle: "",
+  defaultMetaDescription: "",
+  defaultShareImage: null,
 };
 
 function makeContent(overrides: Record<string, unknown> = {}) {

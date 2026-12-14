@@ -37,6 +37,9 @@ const settings = {
   faviconMedia: null,
   primaryColor: null,
   accentColor: null,
+  defaultMetaTitle: "",
+  defaultMetaDescription: "",
+  defaultShareImage: null,
 };
 
 describe("Public gallery page", () => {

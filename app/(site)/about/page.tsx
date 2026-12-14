@@ -3,17 +3,34 @@ import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/site/reveal";
 import { getPublicAboutContent } from "@/models/about";
+import { getPublicPageMetadataByKey } from "@/models/page-metadata";
 import { getPublicSiteSettings } from "@/models/site-settings";
+import { buildPageMetadata } from "@/lib/site-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [content, settings] = await Promise.all([getPublicAboutContent(), getPublicSiteSettings()]);
-  const title = content.title || `About ${settings.siteName}`;
-  const description = content.intro || settings.tagline || `Learn more about ${settings.siteName}.`;
+  const [content, settings, pageMeta] = await Promise.all([
+    getPublicAboutContent(),
+    getPublicSiteSettings(),
+    getPublicPageMetadataByKey("about"),
+  ]);
+  const fallbackTitle = content.title || `About ${settings.siteName}`;
+  const fallbackDescription = content.intro || settings.tagline || `Learn more about ${settings.siteName}.`;
 
-  return {
-    title,
-    description,
-  };
+  return buildPageMetadata({
+    page: pageMeta,
+    defaultMeta: {
+      title: settings.defaultMetaTitle,
+      description: settings.defaultMetaDescription,
+      socialImage: settings.defaultShareImage,
+    },
+    fallback: {
+      title: fallbackTitle,
+      description: fallbackDescription,
+      image: content.heroImage,
+    },
+    siteName: settings.siteName,
+    path: "/about",
+  });
 }
 
 function mediaPath(storedFilename: string): string {

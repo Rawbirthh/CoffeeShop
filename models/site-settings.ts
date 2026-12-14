@@ -7,6 +7,9 @@ const siteSettingsSelect = {
   tagline: true,
   logoMediaId: true,
   faviconMediaId: true,
+  defaultMetaTitle: true,
+  defaultMetaDescription: true,
+  defaultShareImageMediaId: true,
   primaryColor: true,
   accentColor: true,
   createdAt: true,
@@ -26,6 +29,9 @@ const publicSiteSettingsSelect = {
   accentColor: true,
   logoMedia: { select: publicMediaSelect },
   faviconMedia: { select: publicMediaSelect },
+  defaultMetaTitle: true,
+  defaultMetaDescription: true,
+  defaultShareImage: { select: publicMediaSelect },
 } as const;
 
 export type SiteSettingsRecord = {
@@ -34,6 +40,9 @@ export type SiteSettingsRecord = {
   tagline: string;
   logoMediaId: number | null;
   faviconMediaId: number | null;
+  defaultMetaTitle: string;
+  defaultMetaDescription: string;
+  defaultShareImageMediaId: number | null;
   primaryColor: string | null;
   accentColor: string | null;
   createdAt: Date;
@@ -53,6 +62,9 @@ export type PublicSiteSettings = {
   accentColor: string | null;
   logoMedia: PublicMediaRef | null;
   faviconMedia: PublicMediaRef | null;
+  defaultMetaTitle: string;
+  defaultMetaDescription: string;
+  defaultShareImage: PublicMediaRef | null;
 };
 
 export const DEFAULT_SITE_NAME = "CoffeeShop";
@@ -64,6 +76,9 @@ export const defaultPublicSiteSettings: PublicSiteSettings = {
   accentColor: null,
   logoMedia: null,
   faviconMedia: null,
+  defaultMetaTitle: "",
+  defaultMetaDescription: "",
+  defaultShareImage: null,
 };
 
 export function getSiteSettings() {
@@ -122,5 +137,8 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
     accentColor: settings.accentColor,
     logoMedia: settings.logoMedia,
     faviconMedia: settings.faviconMedia,
+    defaultMetaTitle: settings.defaultMetaTitle,
+    defaultMetaDescription: settings.defaultMetaDescription,
+    defaultShareImage: settings.defaultShareImage,
   };
 }

@@ -4,11 +4,11 @@ export type AdminNavItem = {
   ready: boolean;
 };
 
-// Only Dashboard is implemented now. Future sections are listed so the admin
-// can see what's coming, but they are not links until their feature exists.
+// Admin workspace sections. Items are links only when their feature is implemented.
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", ready: true },
   { label: "Site settings", href: "/admin/settings", ready: true },
+  { label: "Page metadata", href: "/admin/metadata", ready: true },
   { label: "Media", href: "/admin/media", ready: true },
   { label: "Menu categories", href: "/admin/categories", ready: true },
   { label: "Menu items", href: "/admin/menu-items", ready: true },

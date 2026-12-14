@@ -4,12 +4,32 @@ import Link from "next/link";
 import { Reveal } from "@/components/site/reveal";
 import { getEnabledPublicNavItems } from "@/components/site/public-nav";
 import { getPublicHomepageContent } from "@/models/homepage";
+import { getPublicPageMetadataByKey } from "@/models/page-metadata";
 import { getPublicSiteSettings } from "@/models/site-settings";
+import { buildPageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = {
-  title: "CoffeeShop",
-  description: "A small coffee shop website, managed from a protected admin panel.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [settings, pageMeta] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicPageMetadataByKey("home"),
+  ]);
+
+  return buildPageMetadata({
+    page: pageMeta,
+    defaultMeta: {
+      title: settings.defaultMetaTitle,
+      description: settings.defaultMetaDescription,
+      socialImage: settings.defaultShareImage,
+    },
+    fallback: {
+      title: "",
+      description: settings.tagline || "A small coffee shop website, managed from a protected admin panel.",
+      image: null,
+    },
+    siteName: settings.siteName,
+    path: "/",
+  });
+}
 
 function mediaPath(storedFilename: string): string {
   return `/media/${encodeURIComponent(storedFilename)}`;

@@ -40,6 +40,9 @@ describe("site settings model", () => {
       accentColor: null,
       logoMedia: { id: 2, storedFilename: "logo.webp", altText: "Moon Bean logo" },
       faviconMedia: null,
+      defaultMetaTitle: "Moon Bean Coffee",
+      defaultMetaDescription: "Best coffee at night.",
+      defaultShareImage: { id: 9, storedFilename: "share.webp", altText: "Moon Bean share" },
     });
 
     const result = await getPublicSiteSettings();
@@ -51,8 +54,12 @@ describe("site settings model", () => {
       accentColor: null,
       logoMedia: { id: 2, storedFilename: "logo.webp", altText: "Moon Bean logo" },
       faviconMedia: null,
+      defaultMetaTitle: "Moon Bean Coffee",
+      defaultMetaDescription: "Best coffee at night.",
+      defaultShareImage: { id: 9, storedFilename: "share.webp", altText: "Moon Bean share" },
     });
     expect(result).not.toHaveProperty("logoMediaId");
+    expect(result).not.toHaveProperty("defaultShareImageMediaId");
     expect(result).not.toHaveProperty("createdAt");
   });
 

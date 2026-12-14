@@ -45,6 +45,9 @@ const baseSettings = {
   accentColor: null,
   logoMedia: null,
   faviconMedia: null,
+  defaultMetaTitle: "",
+  defaultMetaDescription: "",
+  defaultShareImage: null,
 };
 
 const baseContact = {

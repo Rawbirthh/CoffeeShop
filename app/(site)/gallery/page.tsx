@@ -2,14 +2,30 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Reveal } from "@/components/site/reveal";
 import { getPublicGalleryEntries } from "@/models/gallery";
+import { getPublicPageMetadataByKey } from "@/models/page-metadata";
 import { getPublicSiteSettings } from "@/models/site-settings";
+import { buildPageMetadata } from "@/lib/site-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getPublicSiteSettings();
-  return {
-    title: `Gallery | ${settings.siteName}`,
-    description: `Photos from ${settings.siteName}. Take a look at our coffee, space, and everyday moments.`,
-  };
+  const [settings, pageMeta] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicPageMetadataByKey("gallery"),
+  ]);
+
+  return buildPageMetadata({
+    page: pageMeta,
+    defaultMeta: {
+      title: settings.defaultMetaTitle,
+      description: settings.defaultMetaDescription,
+      socialImage: settings.defaultShareImage,
+    },
+    fallback: {
+      title: "Gallery",
+      description: `Photos from ${settings.siteName}. Take a look at our coffee, space, and everyday moments.`,
+    },
+    siteName: settings.siteName,
+    path: "/gallery",
+  });
 }
 
 function mediaPath(storedFilename: string): string {
