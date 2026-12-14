@@ -26,4 +26,15 @@ describe("loginSchema", () => {
   it("rejects missing fields entirely", () => {
     expect(loginSchema.safeParse({}).success).toBe(false);
   });
+
+  it("rejects an email longer than 254 characters", () => {
+    const email = `${"a".repeat(250)}@b.co`; // 255 characters
+    expect(loginSchema.safeParse({ email, password: "a-password" }).success).toBe(false);
+  });
+
+  it("rejects a password longer than 128 characters", () => {
+    expect(
+      loginSchema.safeParse({ email: "admin@example.com", password: "x".repeat(129) }).success,
+    ).toBe(false);
+  });
 });

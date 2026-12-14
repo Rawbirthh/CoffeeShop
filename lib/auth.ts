@@ -72,12 +72,13 @@ export async function verifySessionToken(
 ): Promise<{ userId: number; sessionId: string } | null> {
   if (!token) return null;
   try {
-    // jose validates signature, exp, iat, iss, and aud here.
+    // jose validates signature, exp, iss, aud and (via maxTokenAge) iat here.
     // algorithms is an explicit allow-list — the token header never chooses it.
     const { payload } = await jwtVerify(token, jwtSecret(), {
       algorithms: [ALLOWED_ALGORITHM],
       issuer: issuer(),
       audience: audience(),
+      maxTokenAge: SESSION_MAX_AGE_SECONDS,
     });
 
     if (typeof payload.sid !== "string" || payload.sid.length === 0) return null;
