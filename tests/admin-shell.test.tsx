@@ -36,7 +36,7 @@ describe("AdminNav", () => {
   it("shows coming-soon sections as labels, not links", () => {
     render(<AdminNav />);
 
-    const comingSoon = ["Contact details"];
+    const comingSoon: string[] = [];
 
     for (const label of comingSoon) {
       expect(screen.getByText(label)).toBeTruthy();
@@ -44,7 +44,7 @@ describe("AdminNav", () => {
     }
 
     // Each coming-soon item shows a Soon marker.
-    expect(screen.getAllByText("Soon")).toHaveLength(comingSoon.length);
+    expect(screen.queryAllByText("Soon")).toHaveLength(comingSoon.length);
   });
 
   it("shows ready content sections as real links", () => {
@@ -68,6 +68,9 @@ describe("AdminNav", () => {
     );
     expect(screen.getByRole("link", { name: "Gallery" }).getAttribute("href")).toBe(
       "/admin/gallery",
+    );
+    expect(screen.getByRole("link", { name: "Contact details" }).getAttribute("href")).toBe(
+      "/admin/contact",
     );
   });
 

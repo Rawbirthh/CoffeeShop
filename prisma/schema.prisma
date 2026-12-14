@@ -213,3 +213,38 @@ model GalleryEntry {
 
   @@index([isVisible, displayOrder])
 }
+
+// Singleton row for shop contact/location/hours. Public contact page (Feature 18) reads it.
+model ShopContact {
+  id                     Int           @id @default(1)
+  phone                  String        @default("") @db.VarChar(30)
+  email                  String        @default("") @db.VarChar(254)
+  address                String        @default("") @db.VarChar(300)
+  mapUrl                 String        @default("") @db.VarChar(500)
+  facebookUrl            String        @default("") @db.VarChar(500)
+  instagramUrl           String        @default("") @db.VarChar(500)
+  tiktokUrl              String        @default("") @db.VarChar(500)
+  xUrl                   String        @default("") @db.VarChar(500)
+  timezone               String        @default("UTC") @db.VarChar(64)
+  temporaryNoticeEnabled Boolean       @default(false)
+  temporaryNotice        String        @default("") @db.VarChar(240)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  openingHours           OpeningHour[]
+}
+
+// One row per weekday for the shop's regular opening hours.
+model OpeningHour {
+  id            Int         @id @default(autoincrement())
+  shopContactId Int
+  shopContact   ShopContact @relation(fields: [shopContactId], references: [id], onDelete: Cascade)
+  dayOfWeek     Int
+  isClosed      Boolean     @default(true)
+  openTime      String?     @db.VarChar(5)
+  closeTime     String?     @db.VarChar(5)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([shopContactId, dayOfWeek])
+  @@index([shopContactId])
+}

@@ -7,7 +7,7 @@
 - Product: responsive coffee shop marketing/menu website plus protected admin CMS. Out of scope: cart, checkout, payments, delivery, customer accounts, orders, inventory, reservations. Product truth: `project-overview.md`.
 - Stack (confirmed): Next.js 16.5.1 App Router, React 19.3.1, TypeScript 5.9, Tailwind CSS v4, shadcn/ui, `motion`, `lucide-react`, Zod 4, Prisma 7.10.1 with `@prisma/adapter-mariadb`, MySQL/MariaDB on XAMPP port 3309, `jose` 6, `argon2` 0.45, Vitest 5 + React Testing Library, pnpm 12.23.0. Node floor ≥24.7 (argon2); pnpm ≥12.
 - Architecture: simple MVC. View = `app/`; Controller = Server Actions in `actions/`; Validation = `validations/`; Model = plain Prisma functions in `models/`; infrastructure = `lib/prisma.ts`, `lib/auth.ts`, `lib/session.ts`, `lib/media-storage.ts`. No services, repositories, hooks, or barrel files.
-- Current slice: public `/` (CMS-driven homepage, minimal functional design), public `/about` (CMS-driven About/story page, minimal functional design), `/login`, protected `/admin` shell/dashboard, protected `/admin/media`, `/admin/settings`, `/admin/categories`, `/admin/menu-items`, `/admin/homepage`, `/admin/about`, `/admin/gallery` (Feature 11 implemented/verified). Secure login/logout, one-time admin seed. CMS content beyond these slices remains roadmap only.
+- Current slice: public `/` (CMS-driven homepage, minimal functional design), public `/about` (CMS-driven About/story page, minimal functional design), `/login`, protected `/admin` shell/dashboard, protected `/admin/media`, `/admin/settings`, `/admin/categories`, `/admin/menu-items`, `/admin/homepage`, `/admin/about`, `/admin/gallery`, `/admin/contact` (Features 11-12 implemented/verified). Secure login/logout, one-time admin seed. CMS content beyond these slices remains roadmap only.
 
 ## Confirmed security decisions
 - Argon2id (`argon2`) with OWASP minimum 19 MiB / 2 iterations / parallelism 1, centralized in `lib/auth.ts`.
@@ -27,22 +27,23 @@
 - Homepage content (Feature 9): singleton `HomepageContent` (id=1) + ordered `HomepageFeaturedItem` join rows (max 12, deduped). Admin-only save validates with Zod, allows only relative `/...` or `https://` links, verifies hero/intro media IDs exist, verifies featured items are eligible server-side (`isVisible`, not archived, category active). Public homepage read re-filters featured items to eligible records only; unavailable visible items may show "Unavailable" label. Revalidates `/` and `/admin/homepage`. `countMediaReferences()` counts homepage hero/intro image refs.
 - About content (Feature 10): singleton `AboutContent` (id=1) + ordered `AboutSection` rows (max 8). Admin-only save validates with Zod, verifies hero/section media IDs exist, replaces sections atomically in a transaction (add/edit/remove/reorder). Public `/about` read returns safe fields/media refs only and renders plain text (no `dangerouslySetInnerHTML`); empty optional blocks hidden. Revalidates `/about` and `/admin/about`. `countMediaReferences()` counts About hero + section image refs.
 - Gallery management (Feature 11): `GalleryEntry` stores required image ref (`onDelete: Restrict`), required alt text, optional caption, `isVisible`, `displayOrder`. Admin-only actions (`saveGalleryEntry`, `toggleGalleryEntryVisible`, `reorderGalleryEntry`, `removeGalleryEntry`) validate with Zod and verify media exists on save. Removing a gallery entry deletes only the gallery row (never deletes Media row/file). `countMediaReferences()` now includes gallery refs (defense-in-depth with DB Restrict). No public `/gallery` page yet (Feature 17).
+- Contact/location/hours (Feature 12): singleton `ShopContact` (id=1) + 7 `OpeningHour` rows (unique per `shopContactId,dayOfWeek`, cascade). Admin-only `saveShopContact` validates with Zod (phone/email/URL formats+lengths, `https` social URLs, http/https map URL, supported IANA timezone with explicit `UTC` allowance because Node `supportedValuesOf` may omit `UTC`, explicit closed-day rule, `HH:mm` times, `close > open`, no overnight hours). Public-safe reader returns contact/hours/notice only (no internal timestamps); disabled/empty notice hidden. Revalidates `/admin/contact` and `/contact` (future-safe). No public `/contact` page yet (Feature 18). No auth/session/JWT/Argon2 changes.
 - No browser E2E framework; manual browser smoke checks are the owner's responsibility.
 
 ## Testing gate
 - `pnpm run verify` = `pnpm run test` (`vitest run`) → `pnpm run lint` (`eslint`) → `pnpm run typecheck` (`tsc --noEmit`) → `pnpm run build` (`next build`).
-- Latest full gate run by me (Feature 11 implementation, this session): **exit 0** — 38 files / 272 tests passed, lint exit 0 (0 errors, 12 warnings: 11 pre-existing + 1 same-pattern `@next/next/no-img-element` warning from new `tests/admin-gallery-page.test.tsx` mock), typecheck clean, production build passed (route includes `/admin/gallery`).
-- Targeted Feature 11 tests (agent ran): `pnpm exec vitest run tests/gallery-validation.test.ts tests/gallery-model.test.ts tests/gallery-actions.test.ts tests/admin-gallery-page.test.tsx tests/media-model.test.ts tests/admin-shell.test.tsx` → exit 0 (6 files / 49 tests).
-- DB migration: `prisma/migrations/20261214125214_add_gallery_entries/migration.sql` created (create-only) and applied via `pnpm exec prisma migrate deploy` to local DB (agent ran). `pnpm exec prisma validate` and `pnpm exec prisma generate` passed.
-- Owner-reported checks: none this session (manual browser checklist not reported).
+- Latest full gate run by me (Feature 12 implementation, this session): **exit 0** — 42 files / 296 tests passed, lint exit 0 (0 errors, 12 pre-existing warnings), typecheck clean, production build passed (route includes `/admin/contact`).
+- Targeted Feature 12 tests (agent ran): `pnpm exec vitest run tests/shop-contact-validation.test.ts tests/shop-contact-actions.test.ts tests/shop-contact-model.test.ts tests/admin-contact-page.test.tsx tests/admin-shell.test.tsx` → exit 0 (5 files / 33 tests). After a small UI-only opening-hours layout tweak (owner requested easier navigation), same targeted set rerun → exit 0; `pnpm run lint` and `pnpm run typecheck` rerun → exit 0/clean.
+- DB migrations: Feature 11 `20261214125214_add_gallery_entries` and Feature 12 `20261214131418_add_shop_contact` created (create-only) and applied locally via `pnpm exec prisma migrate deploy` (agent ran). `pnpm exec prisma validate` and `pnpm exec prisma generate` passed.
+- Owner-reported checks: none this session (manual browser checklist not reported for Feature 11 or 12).
 - No real-DB integration tests.
 
 ## Confirmed workflow
 - `/architect` writes `docs/plans/<slug>.md` and waits for approval; `/develop` implements only an approved plan. Anything touching >~3 files or the DB should be architected first.
 - `/remember save` writes this file; `/remember restore` verifies only what it points to and then stops.
-- Owner prefers explicit `go` before installs/migrations; installs and migrations still use their own permission prompts. Owner explicitly approved Feature 11 plan (`docs/plans/feature-11-gallery-management.md`) in chat and asked to implement it.
+- Owner prefers explicit `go` before installs/migrations; installs and migrations still use their own permission prompts. Owner explicitly approved Feature 12 plan (`docs/plans/feature-12-contact-location-hours.md`) in chat and asked to implement it.
 - Build-script approvals in `pnpm-workspace.yaml` are limited to `argon2`, `@prisma/engines`, `prisma`, `esbuild` (owner-approved).
-- Features 1-10 are committed (latest confirmed commit: `3e3a776 feat(about): add about page content management`). Feature 11 code is currently uncommitted.
+- Features 1-11 are committed (latest confirmed commit: `8f51d70 feat(gallery): add admin gallery management`). Feature 12 code is currently uncommitted.
 
 ## Plans
 - `setup: approved (in-chat numbered plan after owner said "go"; no docs/plans file) → implemented; gate green`.
@@ -56,24 +57,26 @@
 - `feature-8-menu-item-management: approved → verified` (`docs/plans/feature-8-menu-item-management.md`; committed).
 - `feature-9-homepage-content-management: approved → verified` (`docs/plans/feature-9-homepage-content-management.md`; committed as `ae3c9c6`).
 - `feature-10-about-story-content-management: approved → verified` (`docs/plans/feature-10-about-story-content-management.md`; committed as `3e3a776`).
-- `feature-11-gallery-management: approved → verified` (`docs/plans/feature-11-gallery-management.md`; code implemented this session; migration applied; full gate green).
+- `feature-11-gallery-management: approved → verified` (`docs/plans/feature-11-gallery-management.md`; committed as `8f51d70`).
+- `feature-12-contact-location-hours: approved → verified` (`docs/plans/feature-12-contact-location-hours.md`; code implemented; migration applied; full gate green; uncommitted).
 
 ## Current task / latest handoff
-- Status: Feature 11 (Gallery management) implemented and verified by agent-run checks; migration applied locally.
-- Feature 11 adds: protected admin `/admin/gallery` for add/edit/remove gallery entries (image from Media Library, required alt text, optional caption, visibility, display order) with hide/show and reorder; admin-only Server Actions with Zod + media existence checks; `GalleryEntry` schema/migration; media reference counting includes gallery refs; nav item enabled.
-- Modified tracked paths (git status): `components/admin/admin-nav-items.ts`, `models/media.ts`, `prisma/schema.prisma`, `tests/admin-shell.test.tsx`, `tests/media-model.test.ts`.
-- New/untracked paths (git status): `actions/gallery.ts`, `app/admin/gallery/`, `components/admin/gallery-form.tsx`, `docs/plans/feature-11-gallery-management.md`, `models/gallery.ts`, `prisma/migrations/20261214125214_add_gallery_entries/`, `tests/admin-gallery-page.test.tsx`, `tests/gallery-actions.test.ts`, `tests/gallery-model.test.ts`, `tests/gallery-validation.test.ts`, `validations/gallery.ts`.
-- Checks I ran this session:
+- Status: Feature 12 (Shop contact, location, and opening-hours management) implemented and verified by agent-run checks; migration applied locally. Feature 11 was already committed (`8f51d70`); Feature 12 is the current uncommitted work.
+- Feature 12 adds: protected admin `/admin/contact` for phone/email/address/map URL/social URLs, IANA timezone, 7-day opening hours (explicit closed days, HH:mm, close>open), optional temporary notice; plain-text preview in form; admin-only Zod-validated save action; `ShopContact` + `OpeningHour` schema/migration; public-safe contact reader for future Feature 18; nav item enabled. Small follow-up UI tweak applied at owner request: opening-hours rows made easier to navigate (clearer fieldset/layout) with targeted tests + lint/typecheck rerun.
+- Modified tracked paths (current uncommitted worktree): `components/admin/admin-nav-items.ts`, `memory.md`, `prisma/schema.prisma`, `tests/admin-shell.test.tsx`.
+- New/untracked paths (current uncommitted worktree): `actions/shop-contact.ts`, `app/admin/contact/`, `components/admin/shop-contact-form.tsx`, `docs/plans/feature-12-contact-location-hours.md`, `models/shop-contact.ts`, `prisma/migrations/20261214131418_add_shop_contact/`, `tests/admin-contact-page.test.tsx`, `tests/shop-contact-actions.test.ts`, `tests/shop-contact-model.test.ts`, `tests/shop-contact-validation.test.ts`, `validations/shop-contact.ts`.
+- Checks I ran this session (Feature 12):
   - `pnpm exec prisma validate` → exit 0.
   - `pnpm exec prisma generate` → exit 0.
-  - `pnpm exec prisma migrate dev --create-only --name add_gallery_entries` → migration SQL created (`20261214125214_add_gallery_entries`).
-  - `pnpm exec prisma migrate deploy` → migration applied successfully.
-  - Targeted Vitest: `pnpm exec vitest run tests/gallery-validation.test.ts tests/gallery-model.test.ts tests/gallery-actions.test.ts tests/admin-gallery-page.test.tsx tests/media-model.test.ts tests/admin-shell.test.tsx` → exit 0 (6 files / 49 tests).
-  - Full `pnpm run verify` → exit 0 (38 files / 272 tests; lint 0 errors/12 warnings; typecheck clean; build passed).
-- Owner-reported checks (not commands I ran): none this session. Manual browser checklist for Feature 11 not reported.
+  - `pnpm exec prisma migrate dev --create-only --name add_shop_contact` → migration SQL created (`20261214131418_add_shop_contact`).
+  - `pnpm exec prisma migrate deploy` → exit 0 (applied).
+  - Targeted Vitest: `pnpm exec vitest run tests/shop-contact-validation.test.ts tests/shop-contact-actions.test.ts tests/shop-contact-model.test.ts tests/admin-contact-page.test.tsx tests/admin-shell.test.tsx` → exit 0 (5 files / 33 tests).
+  - Full `pnpm run verify` → exit 0 (42 files / 296 tests; lint 0 errors/12 pre-existing warnings; typecheck clean; build passed).
+  - After UI-only opening-hours tweak: same targeted Vitest → exit 0; `pnpm run lint` → exit 0 (same warnings); `pnpm run typecheck` → exit 0.
+- Owner-reported checks (not commands I ran): none this session. No manual browser checklist reported for Feature 11 or 12.
 - Blockers / known issues:
-  - Feature 11 code is uncommitted (dirty worktree). Features 1-10 are committed.
-  - Manual browser smoke for Feature 11 not reported by owner. Prior manual smoke for earlier features not explicitly re-reported in this handoff.
+  - Feature 12 code is uncommitted (dirty worktree). Features 1-11 are committed.
+  - Manual browser smoke for Feature 11 and Feature 12 not reported by owner.
   - Public site UI/design/layout/animation is not final (minimal functional styling; Features 13–18/19/21 polish).
   - Currency is hardcoded to `USD` constant (`validations/menu-item.ts`); confirm before real data.
   - Feature 4 plan file header still says `approved` while memory indicates verified — reconcile when convenient.
@@ -82,4 +85,4 @@
   - Login timing side channel for unknown emails remains (low priority). Rate limiting is single-process, per-email.
   - Documentation inconsistency not changed: `WORKFLOW.md` and `project-overview.md` reference `docs/specs/`, while `AGENTS.md` and plans use `docs/plans/`.
   - No real-DB integration tests.
-- Next concrete step: run `/review` for Feature 11 (schema/content-surface change), then do owner manual browser checklist for `/admin/gallery` and media reference blocking; after acceptance commit Feature 11. Next roadmap feature is Feature 12 (shop contact/location/opening-hours management) via `/architect`.
+- Next concrete step: run `/review` for Feature 12 (schema/content-surface change), then do owner manual browser checklist for `/admin/gallery` and `/admin/contact`; after acceptance commit Feature 12. Next roadmap feature is Feature 13 (public website layout/navigation/footer) via `/architect`.
