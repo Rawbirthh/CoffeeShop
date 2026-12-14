@@ -237,7 +237,7 @@ describe("Public homepage", () => {
     const hrefs = Array.from(container.querySelectorAll("a")).map((a) => a.getAttribute("href"));
     expect(hrefs).toContain("/menu");
     expect(hrefs).toContain("/gallery");
-    expect(hrefs).not.toContain("/contact");
+    expect(hrefs).toContain("/contact");
   });
 
   it("renders meaningful image alt text and a clear page heading structure", async () => {

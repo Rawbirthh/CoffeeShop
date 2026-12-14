@@ -5,13 +5,13 @@ export type PublicNavItem = {
   enabled: boolean;
 };
 
-// Single extension point for public navigation (Features 15/17/18 enable routes).
+// Single extension point for public navigation (Feature 18 enables Contact).
 export const publicNavItems: PublicNavItem[] = [
   { label: "Home", href: "/", enabled: true },
   { label: "Menu", href: "/menu", enabled: true },
   { label: "About", href: "/about", enabled: true },
   { label: "Gallery", href: "/gallery", enabled: true },
-  { label: "Contact", href: "/contact", enabled: false },
+  { label: "Contact", href: "/contact", enabled: true },
 ];
 
 export function getEnabledPublicNavItems(): PublicNavItem[] {
