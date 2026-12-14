@@ -8,7 +8,7 @@ export type PublicNavItem = {
 // Single extension point for public navigation (Features 15/17/18 enable routes).
 export const publicNavItems: PublicNavItem[] = [
   { label: "Home", href: "/", enabled: true },
-  { label: "Menu", href: "/menu", enabled: false },
+  { label: "Menu", href: "/menu", enabled: true },
   { label: "About", href: "/about", enabled: true },
   { label: "Gallery", href: "/gallery", enabled: false },
   { label: "Contact", href: "/contact", enabled: false },

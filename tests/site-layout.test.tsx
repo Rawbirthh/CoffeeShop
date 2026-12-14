@@ -156,10 +156,15 @@ describe("Public nav and layout safety", () => {
     render(ui);
 
     expect(screen.getAllByRole("link", { name: "Home" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Menu" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "About" }).length).toBeGreaterThan(0);
-    expect(screen.queryByRole("link", { name: "Menu" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Gallery" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Contact" })).toBeNull();
+
+    const menuLinks = screen.getAllByRole("link", { name: "Menu" });
+    for (const link of menuLinks) {
+      expect(link.getAttribute("href")).toBe("/menu");
+    }
   });
 
   it("does not expose admin controls/data in the primary public nav", async () => {

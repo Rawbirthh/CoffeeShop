@@ -235,7 +235,7 @@ describe("Public homepage", () => {
     expect(html).not.toContain("Dashboard");
 
     const hrefs = Array.from(container.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(hrefs).not.toContain("/menu");
+    expect(hrefs).toContain("/menu");
     expect(hrefs).not.toContain("/gallery");
     expect(hrefs).not.toContain("/contact");
   });

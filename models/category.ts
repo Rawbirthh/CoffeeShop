@@ -108,3 +108,70 @@ export function updateCategoryOrder(id: number, displayOrder: number) {
 export function countMenuItemsForCategory(categoryId: number) {
   return prisma.menuItem.count({ where: { categoryId } });
 }
+
+const publicMediaSelect = {
+  storedFilename: true,
+  altText: true,
+} as const;
+
+const publicMenuCategorySelect = {
+  id: true,
+  name: true,
+  slug: true,
+  description: true,
+  imageMedia: { select: publicMediaSelect },
+  menuItems: {
+    where: {
+      isVisible: true,
+      isArchived: false,
+    },
+    orderBy: [{ displayOrder: "asc" as const }, { name: "asc" as const }],
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      shortDescription: true,
+      price: true,
+      currency: true,
+      isAvailable: true,
+      displayOrder: true,
+      imageMedia: { select: publicMediaSelect },
+    },
+  },
+};
+
+export type PublicMenuMedia = {
+  storedFilename: string;
+  altText: string;
+};
+
+export type PublicMenuItem = {
+  id: number;
+  name: string;
+  slug: string;
+  shortDescription: string;
+  price: unknown; // Prisma Decimal; format at the edge
+  currency: string;
+  isAvailable: boolean;
+  displayOrder: number;
+  imageMedia: PublicMenuMedia | null;
+};
+
+export type PublicMenuCategory = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  imageMedia: PublicMenuMedia | null;
+  menuItems: PublicMenuItem[];
+};
+
+// Public-safe menu read: active categories only, with visible/non-archived items.
+// No internal timestamps/admin-only flags/secrets.
+export function getPublicMenuCategories() {
+  return prisma.menuCategory.findMany({
+    where: { isActive: true },
+    orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    select: publicMenuCategorySelect,
+  });
+}
