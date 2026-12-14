@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { getPublicSiteSettings } from "@/models/site-settings";
 
+// CMS-driven public content is loaded from the database; skip build-time prerender.
+export const dynamic = "force-dynamic";
+
 function mediaPath(storedFilename: string): string {
   return `/media/${encodeURIComponent(storedFilename)}`;
 }
