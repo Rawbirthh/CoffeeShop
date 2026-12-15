@@ -72,6 +72,9 @@ describe("AdminNav", () => {
     expect(screen.getByRole("link", { name: "Contact details" }).getAttribute("href")).toBe(
       "/admin/contact",
     );
+    expect(screen.getByRole("link", { name: "Messages" }).getAttribute("href")).toBe(
+      "/admin/messages",
+    );
   });
 
   it("marks the current dashboard route as active", () => {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactForm } from "@/components/site/contact-form";
 import { Reveal } from "@/components/site/reveal";
 import { getPublicShopContact } from "@/models/shop-contact";
 import { getPublicPageMetadataByKey } from "@/models/page-metadata";
@@ -210,6 +211,24 @@ export default async function ContactPage() {
               </li>
             ))}
           </ul>
+        </section>
+      </Reveal>
+
+      <Reveal delay={0.18}>
+        <section className="rounded-2xl border bg-card p-6 text-card-foreground shadow-sm sm:p-8">
+          <div className="max-w-2xl space-y-3">
+            <p className="text-sm font-medium tracking-wide text-muted-foreground">Message</p>
+            <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Send us a message
+            </h2>
+            <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+              Have a question or feedback? Send a note and we&apos;ll reply by email.
+            </p>
+          </div>
+
+          <div className="max-w-2xl">
+            <ContactForm />
+          </div>
         </section>
       </Reveal>
     </div>

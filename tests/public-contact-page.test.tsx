@@ -21,6 +21,10 @@ vi.mock("@/models/site-settings", () => ({
   getPublicSiteSettings: vi.fn(),
 }));
 
+vi.mock("@/actions/contact-form", () => ({
+  submitContactMessage: vi.fn(),
+}));
+
 import ContactPage from "@/app/(site)/contact/page";
 import { getPublicShopContact } from "@/models/shop-contact";
 import { getPublicSiteSettings } from "@/models/site-settings";
@@ -104,6 +108,13 @@ describe("Public contact page", () => {
     expect(screen.getAllByText("Closed").length).toBeGreaterThan(0);
     expect(screen.getByText(/Times shown in/)).toBeTruthy();
     expect(screen.getByText("Asia/Phnom_Penh")).toBeTruthy();
+
+    // Contact form is present (public submission entry point).
+    expect(screen.getByRole("heading", { name: "Send us a message" })).toBeTruthy();
+    expect(screen.getByLabelText("Name")).toBeTruthy();
+    expect(screen.getByLabelText("Email")).toBeTruthy();
+    expect(screen.getByLabelText("Message")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Send message" })).toBeTruthy();
 
     // Closed day should not render blank open/close times.
     const pageText = container.textContent ?? "";

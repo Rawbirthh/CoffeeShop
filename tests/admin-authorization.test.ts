@@ -149,9 +149,11 @@ describe("authorization coverage", () => {
 
   it("every protected action, admin page, and admin route handler guards itself", () => {
     const root = process.cwd();
-    // actions/auth.ts is the only intentional public exception (login/logout).
+    // Public action exceptions (no requireAdmin by design): login/logout and
+    // the public contact form submission (rate-limited + honeypot + validated).
+    const publicActionExceptions = new Set(["auth.ts", "contact-form.ts"]);
     const protectedActions = sourceFiles(join(root, "actions"), ".ts").filter(
-      (file) => !file.endsWith("auth.ts"),
+      (file) => !publicActionExceptions.has(file.split(/[/\\]/).pop() ?? ""),
     );
     const adminPages = sourceFiles(join(root, "app", "admin"), "page.tsx");
     const adminRouteHandlers = sourceFiles(join(root, "app", "admin"), "route.ts");

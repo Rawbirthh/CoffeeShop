@@ -266,3 +266,19 @@ model PageMetadata {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
+
+// Public contact form submissions. Admin inbox reads/updates state; public only creates.
+model ContactMessage {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(80)
+  email      String   @db.VarChar(254)
+  subject    String   @default("") @db.VarChar(120)
+  message    String   @db.Text
+  isRead     Boolean  @default(false)
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isArchived, createdAt])
+  @@index([isRead, createdAt])
+}
