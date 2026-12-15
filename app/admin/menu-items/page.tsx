@@ -47,6 +47,8 @@ function toFormValue(item: {
   isVisible: boolean;
   isAvailable: boolean;
   isFeatured: boolean;
+  isSeasonalSpecial: boolean;
+  highlightLabel: string;
   isArchived: boolean;
   displayOrder: number;
 }): MenuItemFormValue {
@@ -211,6 +213,11 @@ export default async function AdminMenuItemsPage({ searchParams }: Props) {
                               {item.isAvailable ? "Available" : "Unavailable"}
                             </span>
                             {item.isFeatured ? <span className="inline-flex rounded-full border px-2 py-0.5 text-xs text-muted-foreground">Featured</span> : null}
+                            {item.isSeasonalSpecial ? (
+                              <span className="inline-flex rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+                                {item.highlightLabel.trim() || "Special"}
+                              </span>
+                            ) : null}
                             {item.isArchived ? <span className="inline-flex rounded-full border px-2 py-0.5 text-xs text-muted-foreground">Archived</span> : null}
                           </div>
                         </td>

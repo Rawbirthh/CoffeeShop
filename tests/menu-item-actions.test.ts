@@ -73,8 +73,10 @@ const validValues = {
   currency: MENU_ITEM_CURRENCY,
   categoryId: "2",
   imageMediaId: "",
+  highlightLabel: "Seasonal",
   isVisible: "on",
   isAvailable: "on",
+  isSeasonalSpecial: "on",
   displayOrder: "1",
 };
 
@@ -91,6 +93,8 @@ const sampleItem = {
   isVisible: true,
   isAvailable: true,
   isFeatured: false,
+  isSeasonalSpecial: false,
+  highlightLabel: "",
   isArchived: false,
   displayOrder: 1,
   createdAt: new Date(),
@@ -165,14 +169,27 @@ describe("menu item actions", () => {
       currency: MENU_ITEM_CURRENCY,
       categoryId: 2,
       imageMediaId: null,
+      highlightLabel: "Seasonal",
       isVisible: true,
       isAvailable: true,
       isFeatured: false,
+      isSeasonalSpecial: true,
     }));
     expect(revalidatePath).toHaveBeenCalledWith("/admin/menu-items");
     expect(revalidatePath).toHaveBeenCalledWith("/menu");
     expect(revalidatePath).toHaveBeenCalledWith("/");
     expect(redirect).toHaveBeenCalledWith("/admin/menu-items");
+  });
+
+  it("rejects invalid highlight label before any write", async () => {
+    const result = await saveMenuItem(
+      null,
+      makeFormData({ ...validValues, highlightLabel: "a".repeat(41) }),
+    );
+
+    expect(result?.errors?.highlightLabel?.[0]).toContain("40 characters");
+    expect(getCategoryById).not.toHaveBeenCalled();
+    expect(createMenuItem).not.toHaveBeenCalled();
   });
 
   it("updates an existing item after verifying it exists", async () => {

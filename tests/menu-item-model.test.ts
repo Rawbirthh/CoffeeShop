@@ -20,6 +20,7 @@ import {
   countMenuItemsForCategory,
   createMenuItem,
   getMenuItemById,
+  getPublicHighlightedMenuItems,
   listMenuItems,
   setMenuItemFlags,
   updateMenuItem,
@@ -39,6 +40,8 @@ const sample = {
   isVisible: true,
   isAvailable: true,
   isFeatured: false,
+  isSeasonalSpecial: true,
+  highlightLabel: "Seasonal",
   displayOrder: 1,
 };
 
@@ -145,5 +148,35 @@ describe("menu item model", () => {
 
     await expect(countMenuItemsForCategory(9)).resolves.toBe(3);
     expect(mockPrisma.menuItem.count).toHaveBeenCalledWith({ where: { categoryId: 9 } });
+  });
+
+  it("lists public highlighted menu items with safe eligibility filters", async () => {
+    mockPrisma.menuItem.findMany.mockResolvedValue([]);
+
+    await getPublicHighlightedMenuItems();
+
+    expect(mockPrisma.menuItem.findMany).toHaveBeenCalledWith({
+      where: {
+        isSeasonalSpecial: true,
+        isVisible: true,
+        isArchived: false,
+        category: { isActive: true },
+      },
+      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        shortDescription: true,
+        price: true,
+        currency: true,
+        isAvailable: true,
+        displayOrder: true,
+        isSeasonalSpecial: true,
+        highlightLabel: true,
+        imageMedia: { select: { storedFilename: true, altText: true } },
+        category: { select: { id: true, name: true, slug: true } },
+      },
+    });
   });
 });

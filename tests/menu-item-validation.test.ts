@@ -15,9 +15,11 @@ const valid = {
   currency: MENU_ITEM_CURRENCY,
   categoryId: "2",
   imageMediaId: "9",
+  highlightLabel: "  Seasonal  ",
   isVisible: "on",
   isAvailable: "on",
   isFeatured: "on",
+  isSeasonalSpecial: "on",
   displayOrder: "3",
 };
 
@@ -35,9 +37,11 @@ describe("menuItemSchema", () => {
         currency: MENU_ITEM_CURRENCY,
         categoryId: 2,
         imageMediaId: 9,
+        highlightLabel: "Seasonal",
         isVisible: true,
         isAvailable: true,
         isFeatured: true,
+        isSeasonalSpecial: true,
         displayOrder: 3,
       });
     }
@@ -59,9 +63,11 @@ describe("menuItemSchema", () => {
     if (result.success) {
       expect(result.data.longDescription).toBe("");
       expect(result.data.imageMediaId).toBeNull();
+      expect(result.data.highlightLabel).toBe("");
       expect(result.data.isVisible).toBe(false);
       expect(result.data.isAvailable).toBe(false);
       expect(result.data.isFeatured).toBe(false);
+      expect(result.data.isSeasonalSpecial).toBe(false);
     }
   });
 
@@ -121,6 +127,14 @@ describe("menuItemSchema", () => {
       expect(errors.categoryId?.[0]).toContain("valid category");
       expect(errors.imageMediaId?.[0]).toContain("valid image");
       expect(errors.displayOrder?.[0]).toContain("0 or greater");
+    }
+  });
+
+  it("rejects an overlong highlight label", () => {
+    const result = menuItemSchema.safeParse({ ...valid, highlightLabel: "a".repeat(41) });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.flatten().fieldErrors.highlightLabel?.[0]).toContain("40 characters");
     }
   });
 });

@@ -92,6 +92,8 @@ const item = {
   isVisible: true,
   isAvailable: true,
   isFeatured: false,
+  isSeasonalSpecial: false,
+  highlightLabel: "",
   isArchived: false,
   displayOrder: 1,
   createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -115,6 +117,8 @@ describe("MenuItemForm", () => {
         item={{
           ...item,
           price: "4.50",
+          isSeasonalSpecial: true,
+          highlightLabel: "Seasonal",
         }}
         categories={[category]}
         media={[]}
@@ -124,6 +128,8 @@ describe("MenuItemForm", () => {
     expect(screen.getByDisplayValue("Cappuccino")).toBeTruthy();
     expect(screen.getByDisplayValue("cappuccino")).toBeTruthy();
     expect(screen.getByDisplayValue("4.50")).toBeTruthy();
+    expect(screen.getByDisplayValue("Seasonal")).toBeTruthy();
+    expect(screen.getByLabelText("Seasonal / special highlight")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save menu item" })).toBeTruthy();
   });
 });
@@ -151,6 +157,18 @@ describe("AdminMenuItemsPage", () => {
     expect(screen.getAllByText("Cappuccino").length).toBeGreaterThan(0);
     expect(screen.getAllByText("USD 4.50").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "Editing" })).toBeTruthy();
+  });
+
+  it("shows a special badge for highlighted menu items", async () => {
+    vi.mocked(listMenuItems).mockResolvedValue([
+      { ...item, isSeasonalSpecial: true, highlightLabel: "Barista pick" } as never,
+    ]);
+    vi.mocked(listCategories).mockResolvedValue([category]);
+
+    const ui = await AdminMenuItemsPage({ searchParams: Promise.resolve({}) });
+    render(ui);
+
+    expect(screen.getByText("Barista pick")).toBeTruthy();
   });
 
   it("denies access when requireAdmin fails", async () => {

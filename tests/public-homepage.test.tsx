@@ -45,11 +45,16 @@ vi.mock("@/models/announcement", () => ({
   getPublicAnnouncements: vi.fn(),
 }));
 
+vi.mock("@/models/menu-item", () => ({
+  getPublicHighlightedMenuItems: vi.fn(),
+}));
+
 import HomePage from "@/app/(site)/page";
 import { getPublicHomepageContent } from "@/models/homepage";
 import { getPublicSiteSettings } from "@/models/site-settings";
 import { getPublicTestimonials } from "@/models/testimonial";
 import { getPublicAnnouncements } from "@/models/announcement";
+import { getPublicHighlightedMenuItems } from "@/models/menu-item";
 
 afterEach(() => {
   cleanup();
@@ -59,6 +64,7 @@ afterEach(() => {
 beforeEach(() => {
   vi.mocked(getPublicTestimonials).mockResolvedValue([] as never);
   vi.mocked(getPublicAnnouncements).mockResolvedValue([] as never);
+  vi.mocked(getPublicHighlightedMenuItems).mockResolvedValue([] as never);
 });
 
 const settings = {
@@ -359,5 +365,43 @@ describe("Public homepage", () => {
     vi.mocked(getPublicAnnouncements).mockResolvedValue([] as never);
     render(await HomePage());
     expect(screen.queryByRole("heading", { name: "Announcements & events" })).toBeNull();
+  });
+
+  it("renders seasonal specials section when eligible highlighted items exist", async () => {
+    vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
+    vi.mocked(getPublicHomepageContent).mockResolvedValue(makeContent() as never);
+    vi.mocked(getPublicHighlightedMenuItems).mockResolvedValue([
+      {
+        id: 7,
+        name: "Maple Latte",
+        slug: "maple-latte",
+        shortDescription: "Sweet and cozy.",
+        price: "5.50",
+        currency: "USD",
+        isAvailable: true,
+        displayOrder: 0,
+        isSeasonalSpecial: true,
+        highlightLabel: "Seasonal",
+        imageMedia: null,
+        category: { id: 10, name: "Coffee", slug: "coffee" },
+      },
+    ] as never);
+
+    render(await HomePage());
+
+    expect(screen.getByRole("heading", { level: 2, name: "Seasonal specials" })).toBeTruthy();
+    expect(screen.getByText("Maple Latte")).toBeTruthy();
+    expect(screen.getAllByText("Seasonal").length).toBeGreaterThan(0);
+    expect(screen.getByText("USD 5.50")).toBeTruthy();
+  });
+
+  it("hides seasonal specials section when there are no highlighted items", async () => {
+    vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
+    vi.mocked(getPublicHomepageContent).mockResolvedValue(makeContent() as never);
+    vi.mocked(getPublicHighlightedMenuItems).mockResolvedValue([] as never);
+
+    render(await HomePage());
+
+    expect(screen.queryByRole("heading", { name: "Seasonal specials" })).toBeNull();
   });
 });

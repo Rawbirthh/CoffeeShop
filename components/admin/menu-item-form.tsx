@@ -24,6 +24,8 @@ export type MenuItemFormValue = {
   isVisible: boolean;
   isAvailable: boolean;
   isFeatured: boolean;
+  isSeasonalSpecial: boolean;
+  highlightLabel: string;
   isArchived: boolean;
   displayOrder: number;
 };
@@ -223,28 +225,52 @@ export function MenuItemForm({ item, categories, media }: Props) {
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium leading-none">Status</p>
-          <div className="space-y-2 rounded-md border px-3 py-3">
-            <label className="flex items-center gap-3 text-sm">
-              <input id="isVisible" name="isVisible" type="checkbox" defaultChecked={item?.isVisible ?? true} className="h-4 w-4" />
-              Visible on public menu (when category is active)
-            </label>
-            <label className="flex items-center gap-3 text-sm">
-              <input
-                id="isAvailable"
-                name="isAvailable"
-                type="checkbox"
-                defaultChecked={item?.isAvailable ?? true}
-                className="h-4 w-4"
-                onChange={(e) => setIsAvailable(e.target.checked)}
-              />
-              Available (uncheck to show “Unavailable”)
-            </label>
-            <label className="flex items-center gap-3 text-sm">
-              <input id="isFeatured" name="isFeatured" type="checkbox" defaultChecked={item?.isFeatured ?? false} className="h-4 w-4" />
-              Featured item
-            </label>
-          </div>
+          <Label htmlFor="highlightLabel">Highlight label (optional)</Label>
+          <Input
+            id="highlightLabel"
+            name="highlightLabel"
+            defaultValue={item?.highlightLabel ?? ""}
+            maxLength={40}
+            placeholder="Seasonal"
+            aria-invalid={!!state?.errors?.highlightLabel}
+          />
+          <p className="text-xs text-muted-foreground">Shown when this item is marked as a seasonal/special highlight.</p>
+          <FieldError message={state?.errors?.highlightLabel?.[0]} />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-sm font-medium leading-none">Status</p>
+        <div className="space-y-2 rounded-md border px-3 py-3">
+          <label className="flex items-center gap-3 text-sm">
+            <input id="isVisible" name="isVisible" type="checkbox" defaultChecked={item?.isVisible ?? true} className="h-4 w-4" />
+            Visible on public menu (when category is active)
+          </label>
+          <label className="flex items-center gap-3 text-sm">
+            <input
+              id="isAvailable"
+              name="isAvailable"
+              type="checkbox"
+              defaultChecked={item?.isAvailable ?? true}
+              className="h-4 w-4"
+              onChange={(e) => setIsAvailable(e.target.checked)}
+            />
+            Available (uncheck to show “Unavailable”)
+          </label>
+          <label className="flex items-center gap-3 text-sm">
+            <input id="isFeatured" name="isFeatured" type="checkbox" defaultChecked={item?.isFeatured ?? false} className="h-4 w-4" />
+            Featured item
+          </label>
+          <label className="flex items-center gap-3 text-sm">
+            <input
+              id="isSeasonalSpecial"
+              name="isSeasonalSpecial"
+              type="checkbox"
+              defaultChecked={item?.isSeasonalSpecial ?? false}
+              className="h-4 w-4"
+            />
+            Seasonal / special highlight
+          </label>
         </div>
       </div>
 

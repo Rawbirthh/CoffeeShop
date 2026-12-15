@@ -62,9 +62,11 @@ function parseMenuItemForm(formData: FormData) {
     currency: formData.get("currency"),
     categoryId: formData.get("categoryId"),
     imageMediaId: formData.get("imageMediaId"),
+    highlightLabel: formData.get("highlightLabel") ?? "",
     isVisible: formData.get("isVisible") ?? undefined,
     isAvailable: formData.get("isAvailable") ?? undefined,
     isFeatured: formData.get("isFeatured") ?? undefined,
+    isSeasonalSpecial: formData.get("isSeasonalSpecial") ?? undefined,
     displayOrder: formData.get("displayOrder") ?? "0",
   });
 }

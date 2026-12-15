@@ -60,10 +60,17 @@ export const menuItemSchema = z.object({
     .int("Select a valid category")
     .positive("Select a valid category"),
   imageMediaId: optionalMediaId("Select a valid image"),
+  highlightLabel: z
+    .string()
+    .trim()
+    .max(40, "Highlight label must be 40 characters or fewer")
+    .optional()
+    .default(""),
   // Checkboxes send "on" when ticked and nothing when not.
   isVisible: z.string().optional().transform((value) => value === "on"),
   isAvailable: z.string().optional().transform((value) => value === "on"),
   isFeatured: z.string().optional().transform((value) => value === "on"),
+  isSeasonalSpecial: z.string().optional().transform((value) => value === "on"),
   displayOrder: z.coerce
     .number("Display order must be a number")
     .int("Display order must be a whole number")

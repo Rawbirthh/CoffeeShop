@@ -119,6 +119,8 @@ model MenuItem {
   isVisible        Boolean                 @default(true)
   isAvailable      Boolean                 @default(true)
   isFeatured       Boolean                 @default(false)
+  isSeasonalSpecial Boolean                @default(false)
+  highlightLabel   String                  @default("") @db.VarChar(40)
   isArchived       Boolean                 @default(false)
   displayOrder     Int                     @default(0)
   createdAt        DateTime                @default(now())
@@ -127,6 +129,7 @@ model MenuItem {
 
   @@index([categoryId, isVisible, isArchived, displayOrder])
   @@index([isFeatured])
+  @@index([isSeasonalSpecial, isVisible, isArchived, displayOrder])
 }
 
 // Singleton row for homepage CMS content. Public home page reads it; admin edits it.

@@ -7,6 +7,7 @@ import { TestimonialsSection } from "@/components/site/testimonials-section";
 import { getEnabledPublicNavItems } from "@/components/site/public-nav";
 import { getPublicAnnouncements } from "@/models/announcement";
 import { getPublicHomepageContent } from "@/models/homepage";
+import { getPublicHighlightedMenuItems } from "@/models/menu-item";
 import { getPublicPageMetadataByKey } from "@/models/page-metadata";
 import { getPublicSiteSettings } from "@/models/site-settings";
 import { getPublicTestimonials } from "@/models/testimonial";
@@ -82,11 +83,12 @@ function CtaLink({
 }
 
 export default async function HomePage() {
-  const [settings, content, testimonials, announcements] = await Promise.all([
+  const [settings, content, testimonials, announcements, seasonalSpecials] = await Promise.all([
     getPublicSiteSettings(),
     getPublicHomepageContent(),
     getPublicTestimonials(),
     getPublicAnnouncements(),
+    getPublicHighlightedMenuItems(),
   ]);
 
   // Only implemented public routes are linked (no broken placeholder routes).
@@ -390,6 +392,88 @@ export default async function HomePage() {
 
         return null;
       })}
+
+      {seasonalSpecials.length > 0 ? (
+        <Reveal>
+          <section className="space-y-7" aria-labelledby="seasonal-specials-heading">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl space-y-3">
+                <p className="text-sm font-medium tracking-wide text-muted-foreground">From the menu</p>
+                <h2
+                  id="seasonal-specials-heading"
+                  className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+                >
+                  Seasonal specials
+                </h2>
+                <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+                  Limited picks and favorites to try right now.
+                </p>
+              </div>
+              {menuLink ? (
+                <Link
+                  href={menuLink.href}
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline decoration-border underline-offset-4 transition-colors duration-200 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  View full menu
+                </Link>
+              ) : null}
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {seasonalSpecials.map((item) => (
+                <article
+                  key={item.id}
+                  className="group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:transform-none"
+                >
+                  {item.imageMedia ? (
+                    <div className="overflow-hidden border-b bg-muted/20">
+                      <Image
+                        src={mediaPath(item.imageMedia.storedFilename)}
+                        alt={item.imageMedia.altText || item.name}
+                        width={800}
+                        height={600}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] group-focus-within:scale-[1.03]"
+                        unoptimized
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex aspect-[4/3] items-center justify-center border-b bg-secondary/40 px-6 text-center text-sm text-muted-foreground">
+                      Photo coming soon
+                    </div>
+                  )}
+                  <div className="space-y-3 p-5">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium tracking-wide text-muted-foreground">
+                          {item.category.name}
+                        </p>
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                          {item.name}
+                        </h3>
+                      </div>
+                      <p className="shrink-0 text-sm font-medium text-foreground">
+                        {formatPrice(item.price, item.currency)}
+                      </p>
+                    </div>
+                    <p className="text-sm leading-6 text-muted-foreground">{item.shortDescription}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <p className="inline-flex rounded-full border border-[#d8c9a8] bg-[#f6f1e6] px-2.5 py-1 text-xs font-medium text-[#6a5a3a]">
+                        {item.highlightLabel.trim() || "Special"}
+                      </p>
+                      {!item.isAvailable ? (
+                        <p className="inline-flex rounded-full border border-[#d8c9a8] bg-[#f6f1e6] px-2.5 py-1 text-xs font-medium text-[#6a5a3a]">
+                          Unavailable
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </Reveal>
+      ) : null}
 
       {announcements.length > 0 ? (
         <Reveal>

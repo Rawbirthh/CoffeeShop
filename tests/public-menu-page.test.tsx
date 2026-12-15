@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -70,6 +70,8 @@ function makeCategories() {
           price: "4.50",
           currency: "USD",
           isAvailable: true,
+          isSeasonalSpecial: false,
+          highlightLabel: "",
           displayOrder: 0,
           imageMedia: { storedFilename: "latte.webp", altText: "Latte in a cup" },
         },
@@ -81,6 +83,8 @@ function makeCategories() {
           price: "5.00",
           currency: "USD",
           isAvailable: false,
+          isSeasonalSpecial: false,
+          highlightLabel: "",
           displayOrder: 1,
           imageMedia: null,
         },
@@ -101,6 +105,8 @@ function makeCategories() {
           price: { toString: () => "3.25" },
           currency: "USD",
           isAvailable: true,
+          isSeasonalSpecial: false,
+          highlightLabel: "",
           displayOrder: 0,
           imageMedia: null,
         },
@@ -197,6 +203,8 @@ describe("Public menu page", () => {
             price: "3.00",
             currency: "USD",
             isAvailable: true,
+            isSeasonalSpecial: false,
+            highlightLabel: "",
             displayOrder: 0,
             imageMedia: null,
           },
@@ -231,6 +239,8 @@ describe("Public menu page", () => {
             price: "4.50",
             currency: "USD",
             isAvailable: true,
+            isSeasonalSpecial: false,
+            highlightLabel: "",
             displayOrder: 0,
             imageMedia: null,
           },
@@ -260,4 +270,56 @@ describe("Public menu page", () => {
 
     expect(screen.getAllByText("Photo coming soon").length).toBeGreaterThan(0);
   });
+
+  it("shows seasonal specials section and badges for eligible highlighted items only", async () => {
+    vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
+    vi.mocked(getPublicMenuCategories).mockResolvedValue([
+      {
+        id: 10,
+        name: "Coffee",
+        slug: "coffee",
+        description: "",
+        imageMedia: null,
+        menuItems: [
+          {
+            id: 1,
+            name: "Latte",
+            slug: "latte",
+            shortDescription: "Smooth and balanced.",
+            price: "4.50",
+            currency: "USD",
+            isAvailable: true,
+            isSeasonalSpecial: true,
+            highlightLabel: "Seasonal",
+            displayOrder: 0,
+            imageMedia: null,
+          },
+          {
+            id: 2,
+            name: "Americano",
+            slug: "americano",
+            shortDescription: "Simple and bold.",
+            price: "3.00",
+            currency: "USD",
+            isAvailable: true,
+            isSeasonalSpecial: false,
+            highlightLabel: "",
+            displayOrder: 1,
+            imageMedia: null,
+          },
+        ],
+      },
+    ] as never);
+
+    render(await MenuPage());
+
+    expect(screen.getByRole("heading", { name: "Seasonal specials", level: 2 })).toBeTruthy();
+    expect(screen.getAllByText("Seasonal").length).toBeGreaterThan(0);
+    // Highlighted item appears in both the specials section and its normal category section.
+    expect(screen.getAllByRole("heading", { name: "Latte", level: 3 }).length).toBeGreaterThan(1);
+    expect(screen.getByRole("heading", { name: "Americano", level: 3 })).toBeTruthy();
+    // Non-special item should not get the special badge text as its own badge label in this setup.
+    expect(screen.queryByText("Special")).toBeNull();
+  });
 });
+

@@ -134,6 +134,8 @@ const publicMenuCategorySelect = {
       price: true,
       currency: true,
       isAvailable: true,
+      isSeasonalSpecial: true,
+      highlightLabel: true,
       displayOrder: true,
       imageMedia: { select: publicMediaSelect },
     },
@@ -153,6 +155,8 @@ export type PublicMenuItem = {
   price: unknown; // Prisma Decimal; format at the edge
   currency: string;
   isAvailable: boolean;
+  isSeasonalSpecial: boolean;
+  highlightLabel: string;
   displayOrder: number;
   imageMedia: PublicMenuMedia | null;
 };

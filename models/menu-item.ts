@@ -14,6 +14,8 @@ const menuItemSelect = {
   isVisible: true,
   isAvailable: true,
   isFeatured: true,
+  isSeasonalSpecial: true,
+  highlightLabel: true,
   isArchived: true,
   displayOrder: true,
   createdAt: true,
@@ -33,6 +35,8 @@ export type MenuItemRecord = {
   isVisible: boolean;
   isAvailable: boolean;
   isFeatured: boolean;
+  isSeasonalSpecial: boolean;
+  highlightLabel: string;
   isArchived: boolean;
   displayOrder: number;
   createdAt: Date;
@@ -107,6 +111,8 @@ export function createMenuItem(data: MenuItemInput) {
       isVisible: data.isVisible,
       isAvailable: data.isAvailable,
       isFeatured: data.isFeatured,
+      isSeasonalSpecial: data.isSeasonalSpecial,
+      highlightLabel: data.highlightLabel,
       displayOrder: data.displayOrder,
     },
     select: menuItemSelect,
@@ -128,6 +134,8 @@ export function updateMenuItem(id: number, data: MenuItemInput) {
       isVisible: data.isVisible,
       isAvailable: data.isAvailable,
       isFeatured: data.isFeatured,
+      isSeasonalSpecial: data.isSeasonalSpecial,
+      highlightLabel: data.highlightLabel,
       displayOrder: data.displayOrder,
     },
     select: menuItemSelect,
@@ -150,6 +158,61 @@ export function updateMenuItemOrder(id: number, displayOrder: number) {
     where: { id },
     data: { displayOrder },
     select: menuItemSelect,
+  });
+}
+
+const publicHighlightedMenuItemSelect = {
+  id: true,
+  name: true,
+  slug: true,
+  shortDescription: true,
+  price: true,
+  currency: true,
+  isAvailable: true,
+  displayOrder: true,
+  isSeasonalSpecial: true,
+  highlightLabel: true,
+  imageMedia: {
+    select: {
+      storedFilename: true,
+      altText: true,
+    },
+  },
+  category: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+    },
+  },
+} as const;
+
+export type PublicHighlightedMenuItem = {
+  id: number;
+  name: string;
+  slug: string;
+  shortDescription: string;
+  price: unknown; // Prisma Decimal; format at the edge
+  currency: string;
+  isAvailable: boolean;
+  displayOrder: number;
+  isSeasonalSpecial: boolean;
+  highlightLabel: string;
+  imageMedia: { storedFilename: string; altText: string } | null;
+  category: { id: number; name: string; slug: string };
+};
+
+// Public-safe highlights: only special items that are visible, not archived, and in an active category.
+export function getPublicHighlightedMenuItems() {
+  return prisma.menuItem.findMany({
+    where: {
+      isSeasonalSpecial: true,
+      isVisible: true,
+      isArchived: false,
+      category: { isActive: true },
+    },
+    orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    select: publicHighlightedMenuItemSelect,
   });
 }
 
