@@ -3,7 +3,7 @@ import { LoginForm } from "@/components/admin/login-form";
 
 // There is deliberately no sign-up page: public registration stays disabled.
 // The first admin is created once by prisma/seed.ts.
-export const metadata: Metadata = { title: "Sign in · CoffeeShop" };
+export const metadata: Metadata = { title: "Sign in | CoffeeShop" };
 
 export default function LoginPage() {
   return (
@@ -18,3 +18,4 @@ export default function LoginPage() {
     </main>
   );
 }
+

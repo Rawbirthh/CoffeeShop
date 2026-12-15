@@ -1,5 +1,6 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 
@@ -21,8 +22,12 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-secondary active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span aria-hidden="true" className="text-base leading-none">
-        {mounted ? (isDark ? "☀" : "☾") : "◐"}
+      <span aria-hidden="true" className="inline-flex">
+        {mounted ? (
+          isDark ? <Sun className="size-4" /> : <Moon className="size-4" />
+        ) : (
+          <span className="size-4" />
+        )}
       </span>
       <span className="sr-only">{isDark ? "Light mode" : "Dark mode"}</span>
     </button>
