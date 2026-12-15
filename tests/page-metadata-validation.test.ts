@@ -10,6 +10,7 @@ const valid = {
     { pageKey: "menu", title: "", description: "", socialImageMediaId: "" },
     { pageKey: "about", title: "About us", description: "", socialImageMediaId: "" },
     { pageKey: "gallery", title: "", description: "Gallery description", socialImageMediaId: "" },
+    { pageKey: "faq", title: "FAQ", description: "Common questions", socialImageMediaId: "" },
     { pageKey: "contact", title: "", description: "", socialImageMediaId: "" },
   ],
 };

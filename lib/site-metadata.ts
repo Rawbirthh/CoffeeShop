@@ -65,7 +65,7 @@ export function buildPageMetadata({
   defaultMeta: PublicMetadataRecord | null | undefined;
   fallback: MetadataFallback;
   siteName: string;
-  path: "/" | "/menu" | "/about" | "/gallery" | "/contact";
+  path: "/" | "/menu" | "/about" | "/gallery" | "/faq" | "/contact";
 }): Metadata {
   const title = resolveMetadataText(page?.title, fallback.title, defaultMeta?.title, siteName);
   const description = resolveMetadataText(

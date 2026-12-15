@@ -17,6 +17,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { label: "Gallery", href: "/admin/gallery", ready: true },
   { label: "Testimonials", href: "/admin/testimonials", ready: true },
   { label: "Announcements", href: "/admin/announcements", ready: true },
+  { label: "FAQ", href: "/admin/faq", ready: true },
   { label: "Contact details", href: "/admin/contact", ready: true },
   { label: "Messages", href: "/admin/messages", ready: true },
 ];

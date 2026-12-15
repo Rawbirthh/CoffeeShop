@@ -31,8 +31,9 @@ describe("page metadata model", () => {
     const result = await getPageMetadataForAdmin();
 
     expect(result.defaultMetaTitle).toBe("CoffeeShop");
-    expect(result.pages).toHaveLength(5);
+    expect(result.pages).toHaveLength(6);
     expect(result.pages.find((p) => p.pageKey === "home")?.title).toBe("Home");
+    expect(result.pages.find((p) => p.pageKey === "faq")?.title).toBe("");
     expect(result.pages.find((p) => p.pageKey === "menu")?.title).toBe("");
   });
 
@@ -78,6 +79,7 @@ describe("page metadata model", () => {
         { pageKey: "menu", title: "", description: "", socialImageMediaId: null },
         { pageKey: "about", title: "", description: "", socialImageMediaId: null },
         { pageKey: "gallery", title: "", description: "", socialImageMediaId: null },
+        { pageKey: "faq", title: "", description: "", socialImageMediaId: null },
         { pageKey: "contact", title: "", description: "", socialImageMediaId: null },
       ],
     });
@@ -86,7 +88,7 @@ describe("page metadata model", () => {
       where: { id: 1 },
       update: expect.objectContaining({ defaultMetaTitle: "CoffeeShop", defaultShareImageMediaId: 9 }),
     }));
-    expect(tx.pageMetadata.upsert).toHaveBeenCalledTimes(5);
+    expect(tx.pageMetadata.upsert).toHaveBeenCalledTimes(6);
     expect(tx.pageMetadata.upsert).toHaveBeenCalledWith(expect.objectContaining({
       where: { pageKey: "home" },
       update: expect.objectContaining({ title: "Home", socialImageMediaId: 1 }),

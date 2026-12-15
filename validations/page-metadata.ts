@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PAGE_METADATA_KEYS = ["home", "menu", "about", "gallery", "contact"] as const;
+export const PAGE_METADATA_KEYS = ["home", "menu", "about", "gallery", "faq", "contact"] as const;
 
 export type PageMetadataKey = (typeof PAGE_METADATA_KEYS)[number];
 
@@ -9,6 +9,7 @@ export const PAGE_METADATA_LABELS: Record<PageMetadataKey, string> = {
   menu: "Menu",
   about: "About",
   gallery: "Gallery",
+  faq: "FAQ",
   contact: "Contact",
 };
 

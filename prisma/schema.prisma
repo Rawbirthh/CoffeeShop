@@ -318,3 +318,16 @@ model Announcement {
 
   @@index([isVisible, displayOrder])
 }
+
+// Admin-managed FAQ entries. Public FAQ page shows only visible entries.
+model FaqEntry {
+  id           Int      @id @default(autoincrement())
+  question     String   @db.VarChar(160)
+  answer       String   @db.Text
+  isVisible    Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isVisible, displayOrder])
+}
