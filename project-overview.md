@@ -174,6 +174,15 @@ Implement one feature at a time, respecting dependencies.
 - **Feature 20 — Customer contact form and admin inbox** (optional; not required for the first public release)
 - **Feature 21 — Final accessibility, performance, and security hardening**
 
+### Phase 4 — Content enhancements (optional)
+
+- **Feature 22 — Curated testimonials management and public display**
+- **Feature 23 — Announcements, events, and promotions management**
+- **Feature 24 — FAQ management and public FAQ page**
+- **Feature 25 — Menu highlights and seasonal specials**
+
+If any Phase 4 enhancement is implemented after Feature 21, run an equivalent final hardening/verification pass before release.
+
 ## Detailed feature specifications
 
 ## Feature 1 — Existing project foundation audit and verification
@@ -841,7 +850,7 @@ Implement one feature at a time, respecting dependencies.
 
 **Objective:** Perform a final cross-feature quality pass so the coffee shop website and CMS are ready for portfolio demonstration and deployment.
 
-**Dependencies:** All accepted core features intended for the release. Feature 20 is required only if the optional contact form/inbox was approved.
+**Dependencies:** All accepted core features intended for the release. Feature 20 is required only if the optional contact form/inbox was approved. If any Feature 22+ enhancement is accepted for the release, run this hardening pass again after that feature.
 
 **In scope:**
 
@@ -875,11 +884,148 @@ Implement one feature at a time, respecting dependencies.
 
 **Deliverables:** Final verification report, resolved release-blocking issues, deployment notes, and documented remaining limitations.
 
+## Feature 22 — Curated testimonials management and public display
+
+**Objective:** Let administrators manage customer testimonials as curated marketing content and display approved testimonials on the public website.
+
+**Dependencies:** Feature 3, Feature 4, Feature 5, Feature 13. Feature 14 is required when testimonials are shown on the homepage.
+
+**In scope:**
+
+- Admin testimonials list with bounded loading, preview, visibility state, and display order.
+- Create, edit, hide/show, reorder, and remove testimonial entries.
+- Fields: customer display name or initials, short quote/testimonial text, optional role/context label (for example "Regular customer"), optional photo/avatar media reference, optional rating display value only if explicitly approved by the specification, visibility state, and display order.
+- Public testimonials section on the homepage and/or a dedicated public testimonials section/page as approved by the specification.
+- Graceful empty state when no testimonials are published.
+
+**Out of scope:** Public testimonial submission, customer accounts, public comments/replies, review moderation queues for outside users, importing reviews from third-party platforms, verified-purchase badges, and automated sentiment analysis.
+
+**Rules:**
+
+- Testimonials are admin-curated content only. Do not add public submission, likes, replies, or customer-authenticated review flows.
+- Validate text lengths and any media reference on the server. Render testimonial text as plain text; do not render arbitrary admin-entered HTML.
+- Only visible testimonials appear publicly. Hidden testimonials remain editable in admin until removed.
+- If a photo/avatar is used, it must reference valid Media Library media and have appropriate alt text or be treated as decorative only when the name/text already conveys the meaning.
+- Do not expose internal admin IDs, audit fields, or unpublished records in public responses.
+- Revalidate affected public pages after successful mutations.
+
+**Acceptance criteria:**
+
+- An authorized admin can create, edit, reorder, hide/show, and remove testimonials.
+- Invalid or unsafe input is rejected with clear field-level feedback.
+- Public pages show only visible testimonials in the saved order.
+- Empty testimonial state does not break the public layout.
+- Guests cannot create, edit, or view unpublished testimonial admin data.
+
+**Tests:** Admin CRUD; guest denial; validation (required name/quote, max lengths); media reference validation; visibility filtering; ordering; public-safe payload; safe plain-text rendering; and cache revalidation.
+
+## Feature 23 — Announcements, events, and promotions management
+
+**Objective:** Let administrators publish time-relevant coffee shop announcements, events, and promotions without code changes.
+
+**Dependencies:** Feature 3, Feature 4, Feature 5, Feature 13. Feature 9/Feature 14 are required when announcements are surfaced on the homepage.
+
+**In scope:**
+
+- Admin list for announcements/events/promotions with bounded loading, status/visibility, and display order.
+- Create, edit, hide/show, reorder, and remove entries.
+- Fields: title, short description/body text, optional image reference, optional CTA label/link, optional event date/time display text or structured date fields only if the approved specification defines timezone/format rules, visibility state, and display order.
+- Public display as a homepage section/banner and/or a dedicated public announcements/events page as approved by the specification.
+- Manual publish/hide control for all entries.
+
+**Out of scope:** Online ordering promotions, coupon codes, checkout discounts, payment integration, customer-targeted campaigns, automated email/SMS marketing, external calendar sync, and complex campaign scheduling workflows.
+
+**Rules:**
+
+- Use structured fields and safe plain-text rendering; do not render raw admin-entered HTML or scripts.
+- Validate text lengths, URLs, media references, and any date/time fields on the server.
+- Public visitors must only see visible/published entries. Do not expose hidden drafts or internal admin metadata.
+- Date-based automatic expiry is not required for the initial version; manual publish/hide is the default unless the approved specification adds explicit, tested date rules.
+- Revalidate affected public pages after successful mutations.
+
+**Acceptance criteria:**
+
+- An authorized admin can create, edit, reorder, hide/show, and remove announcements/events/promotions.
+- Invalid links, media references, or field values are rejected clearly.
+- Public pages show only visible entries in the approved order.
+- Homepage/banner and dedicated page placement (if implemented) stay consistent and responsive.
+- Guests cannot mutate announcement data.
+
+**Tests:** Admin CRUD; guest denial; validation; URL/media reference checks; visibility filtering; ordering; safe rendering; public payload safety; and cache revalidation.
+
+## Feature 24 — FAQ management and public FAQ page
+
+**Objective:** Let administrators manage frequently asked questions and publish a clear public FAQ page.
+
+**Dependencies:** Feature 3, Feature 4, Feature 13.
+
+**In scope:**
+
+- Admin FAQ list with bounded loading, visibility state, and display order.
+- Create, edit, hide/show, reorder, and remove FAQ entries.
+- Fields: question, answer, optional category/section label only if approved by the specification, visibility state, and display order.
+- Public `/faq` page showing visible FAQ entries in saved order.
+- Update public navigation/footer links to include FAQ only when the FAQ route is implemented.
+
+**Out of scope:** Customer-submitted questions, live chat, AI-generated answers, searchable knowledge base with analytics, ticketing workflows, and multilingual FAQ content.
+
+**Rules:**
+
+- Render questions and answers as safe plain text (or an explicitly approved sanitized format). Do not render arbitrary HTML.
+- Validate required fields and max lengths on the server.
+- Only visible FAQ entries appear publicly.
+- Keep answers factual and CMS-managed; do not hard-code business-policy answers in JSX/TSX.
+- Revalidate the public FAQ page and any public navigation data source after successful mutations.
+
+**Acceptance criteria:**
+
+- An authorized admin can create, edit, reorder, hide/show, and remove FAQ entries.
+- The public FAQ page displays only visible questions/answers in the saved order.
+- Public navigation includes FAQ only when the route is implemented and working.
+- Empty FAQ state is clear and accessible.
+- Guests cannot mutate FAQ content.
+
+**Tests:** Admin CRUD; guest denial; validation; visibility filtering; ordering; safe text rendering; public page rendering; navigation/link presence when implemented; and cache revalidation.
+
+## Feature 25 — Menu highlights and seasonal specials
+
+**Objective:** Let administrators highlight seasonal or special menu items on the public website without creating a separate ordering or inventory system.
+
+**Dependencies:** Feature 5, Feature 7, Feature 8, Feature 13. Feature 14 and/or Feature 15 are required for public placement.
+
+**In scope:**
+
+- Admin controls for marking existing menu items as seasonal/special/highlighted using structured CMS fields approved by the specification.
+- Optional short highlight label/note field (for example "Seasonal" or "Barista pick") if approved by the specification.
+- Public display of highlighted items in a homepage section and/or a dedicated menu section/filter on the public menu page.
+- Reuse existing menu item records, images, prices, availability, and visibility rules.
+
+**Out of scope:** Inventory/stock counts, limited-quantity sales, online ordering, scheduled automatic price changes, coupon/discount engines, and duplicate menu-item records created only for promotions.
+
+**Rules:**
+
+- Do not duplicate menu item data; highlights must reference existing eligible menu items.
+- A highlighted item must still satisfy normal public visibility/category/availability rules. Hidden or ineligible items must not appear publicly.
+- Keep availability separate from highlight/special status. "Seasonal" or "Special" does not imply stock tracking.
+- Validate any new label/note fields and media/category/menu-item references on the server.
+- Revalidate affected public pages after successful mutations.
+
+**Acceptance criteria:**
+
+- An authorized admin can mark/unmark eligible menu items as highlighted/seasonal and update the approved label/note fields.
+- Public homepage/menu displays only eligible highlighted items.
+- Hidden, unavailable-by-rule, or inactive-category items do not leak into public highlight sections.
+- Existing menu management remains the source of truth for name, price, photo, category, and availability.
+- Guests cannot mutate highlight settings.
+
+**Tests:** Admin update/authorization; eligibility filtering; visibility/category/availability enforcement; label/note validation; public homepage/menu rendering; no duplicate-record requirement; and cache revalidation.
+
 ## Later capabilities and product boundaries
 
 - The initial product is a content-managed marketing/menu website. Do not add cart, checkout, online payment, delivery, customer accounts, POS, inventory, or online ordering unless the roadmap is explicitly revised.
 - The initial product represents one coffee shop location. Multi-branch management and branch-specific menus/hours require a separate approved feature.
 - Do not add public admin registration. Admin provisioning remains trusted and controlled.
 - Do not build a general-purpose page builder or allow admins to inject arbitrary HTML, CSS, or JavaScript. Use explicit, structured content fields.
+- Do not add public customer review/comment submissions. Testimonials, if implemented, are admin-curated CMS content only.
 - Do not introduce AI content generation or external AI providers as part of this roadmap.
 - Prefer a working, secure, testable vertical slice per feature over implementing the entire roadmap in one prompt.

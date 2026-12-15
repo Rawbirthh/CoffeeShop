@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({
   default: (props: Record<string, unknown>) => {
@@ -37,13 +37,22 @@ vi.mock("@/models/site-settings", () => ({
   getPublicSiteSettings: vi.fn(),
 }));
 
+vi.mock("@/models/testimonial", () => ({
+  getPublicTestimonials: vi.fn(),
+}));
+
 import HomePage from "@/app/(site)/page";
 import { getPublicHomepageContent } from "@/models/homepage";
 import { getPublicSiteSettings } from "@/models/site-settings";
+import { getPublicTestimonials } from "@/models/testimonial";
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+beforeEach(() => {
+  vi.mocked(getPublicTestimonials).mockResolvedValue([] as never);
 });
 
 const settings = {
@@ -254,5 +263,43 @@ describe("Public homepage", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Made for your daily pause" })).toBeTruthy();
     const hero = screen.getByAltText("Coffee bar");
     expect(hero.getAttribute("src")).toContain("/media/hero.webp");
+  });
+
+  it("renders visible testimonials and hides the section when there are none", async () => {
+    vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
+    vi.mocked(getPublicHomepageContent).mockResolvedValue(makeContent() as never);
+    vi.mocked(getPublicTestimonials).mockResolvedValue([
+      {
+        id: 1,
+        name: "Alex M.",
+        quote: "Best latte in town.",
+        roleLabel: "Regular customer",
+        displayOrder: 0,
+        imageMedia: { storedFilename: "guest.webp", altText: "Alex smiling" },
+      },
+      {
+        id: 2,
+        name: "Sam",
+        quote: "Warm vibes and great coffee.",
+        roleLabel: "",
+        displayOrder: 1,
+        imageMedia: null,
+      },
+    ] as never);
+
+    const { container } = render(await HomePage());
+
+    expect(screen.getByRole("heading", { level: 2, name: "What guests say" })).toBeTruthy();
+    expect(screen.getByText("Alex M.")).toBeTruthy();
+    expect(screen.getByText("Regular customer")).toBeTruthy();
+    expect(screen.getByText(/Best latte in town\./)).toBeTruthy();
+    expect(screen.getByText("Warm vibes and great coffee.")).toBeTruthy();
+    expect(screen.getByAltText("Alex smiling").getAttribute("src")).toContain("/media/guest.webp");
+    expect(container.innerHTML).not.toContain("dangerouslySetInnerHTML");
+
+    cleanup();
+    vi.mocked(getPublicTestimonials).mockResolvedValue([] as never);
+    render(await HomePage());
+    expect(screen.queryByRole("heading", { name: "What guests say" })).toBeNull();
   });
 });

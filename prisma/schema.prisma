@@ -62,6 +62,7 @@ model Media {
   aboutSectionImages AboutSection[]    @relation("AboutSectionImage")
   galleryEntries     GalleryEntry[]    @relation("GalleryEntryImage")
   pageMetadataSocialImages PageMetadata[] @relation("PageMetadataSocialImage")
+  testimonialImages  Testimonial[]     @relation("TestimonialImage")
 }
 
 // Singleton row for global site identity/branding. Admin edits it; public reads it.
@@ -281,4 +282,20 @@ model ContactMessage {
 
   @@index([isArchived, createdAt])
   @@index([isRead, createdAt])
+}
+
+// Admin-curated customer testimonials. Public homepage shows only visible entries.
+model Testimonial {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(80)
+  quote        String   @db.VarChar(500)
+  roleLabel    String   @default("") @db.VarChar(80)
+  imageMediaId Int?
+  imageMedia   Media?   @relation("TestimonialImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  isVisible    Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isVisible, displayOrder])
 }

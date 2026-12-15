@@ -96,6 +96,7 @@ export async function countMediaReferences(id: number): Promise<number> {
     aboutSectionImageCount,
     galleryEntryCount,
     pageMetadataImageCount,
+    testimonialImageCount,
   ] = await Promise.all([
     prisma.siteSettings.count({ where: { logoMediaId: id } }),
     prisma.siteSettings.count({ where: { faviconMediaId: id } }),
@@ -109,6 +110,7 @@ export async function countMediaReferences(id: number): Promise<number> {
     prisma.aboutSection.count({ where: { imageMediaId: id } }),
     prisma.galleryEntry.count({ where: { imageMediaId: id } }),
     prisma.pageMetadata.count({ where: { socialImageMediaId: id } }),
+    prisma.testimonial.count({ where: { imageMediaId: id } }),
   ]);
 
   return (
@@ -121,6 +123,7 @@ export async function countMediaReferences(id: number): Promise<number> {
     aboutHeroImageCount +
     aboutSectionImageCount +
     galleryEntryCount +
-    pageMetadataImageCount
+    pageMetadataImageCount +
+    testimonialImageCount
   );
 }
