@@ -11,6 +11,7 @@ const { mockPrisma } = vi.hoisted(() => ({
     galleryEntry: { count: vi.fn() },
     pageMetadata: { count: vi.fn() },
     testimonial: { count: vi.fn() },
+    announcement: { count: vi.fn() },
   },
 }));
 
@@ -25,7 +26,7 @@ describe("countMediaReferences", () => {
     vi.clearAllMocks();
   });
 
-  it("counts site settings, menu, homepage, about, gallery, metadata, and testimonial image references", async () => {
+  it("counts site settings, menu, homepage, about, gallery, metadata, testimonial, and announcement image references", async () => {
     mockPrisma.siteSettings.count
       .mockResolvedValueOnce(1)
       .mockResolvedValueOnce(0)
@@ -38,6 +39,7 @@ describe("countMediaReferences", () => {
     mockPrisma.galleryEntry.count.mockResolvedValue(4);
     mockPrisma.pageMetadata.count.mockResolvedValue(2);
     mockPrisma.testimonial.count.mockResolvedValue(1);
+    mockPrisma.announcement.count.mockResolvedValue(2);
 
     const total = await countMediaReferences(7);
 
@@ -54,6 +56,7 @@ describe("countMediaReferences", () => {
     expect(mockPrisma.galleryEntry.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
     expect(mockPrisma.pageMetadata.count).toHaveBeenCalledWith({ where: { socialImageMediaId: 7 } });
     expect(mockPrisma.testimonial.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
-    expect(total).toBe(18);
+    expect(mockPrisma.announcement.count).toHaveBeenCalledWith({ where: { imageMediaId: 7 } });
+    expect(total).toBe(20);
   });
 });

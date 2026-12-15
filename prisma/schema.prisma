@@ -63,6 +63,7 @@ model Media {
   galleryEntries     GalleryEntry[]    @relation("GalleryEntryImage")
   pageMetadataSocialImages PageMetadata[] @relation("PageMetadataSocialImage")
   testimonialImages  Testimonial[]     @relation("TestimonialImage")
+  announcementImages Announcement[]    @relation("AnnouncementImage")
 }
 
 // Singleton row for global site identity/branding. Admin edits it; public reads it.
@@ -296,6 +297,24 @@ model Testimonial {
   displayOrder Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  @@index([isVisible, displayOrder])
+}
+
+// Admin-managed announcements/events/promotions. Public homepage shows only visible entries.
+model Announcement {
+  id            Int      @id @default(autoincrement())
+  title         String   @db.VarChar(120)
+  description   String   @db.Text
+  eventDateText String   @default("") @db.VarChar(80)
+  imageMediaId  Int?
+  imageMedia    Media?   @relation("AnnouncementImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  ctaLabel      String   @default("") @db.VarChar(60)
+  ctaHref       String   @default("") @db.VarChar(300)
+  isVisible     Boolean  @default(true)
+  displayOrder  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([isVisible, displayOrder])
 }

@@ -41,10 +41,15 @@ vi.mock("@/models/testimonial", () => ({
   getPublicTestimonials: vi.fn(),
 }));
 
+vi.mock("@/models/announcement", () => ({
+  getPublicAnnouncements: vi.fn(),
+}));
+
 import HomePage from "@/app/(site)/page";
 import { getPublicHomepageContent } from "@/models/homepage";
 import { getPublicSiteSettings } from "@/models/site-settings";
 import { getPublicTestimonials } from "@/models/testimonial";
+import { getPublicAnnouncements } from "@/models/announcement";
 
 afterEach(() => {
   cleanup();
@@ -53,6 +58,7 @@ afterEach(() => {
 
 beforeEach(() => {
   vi.mocked(getPublicTestimonials).mockResolvedValue([] as never);
+  vi.mocked(getPublicAnnouncements).mockResolvedValue([] as never);
 });
 
 const settings = {
@@ -301,5 +307,57 @@ describe("Public homepage", () => {
     vi.mocked(getPublicTestimonials).mockResolvedValue([] as never);
     render(await HomePage());
     expect(screen.queryByRole("heading", { name: "What guests say" })).toBeNull();
+  });
+
+  it("renders visible announcements and hides the section when there are none", async () => {
+    vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
+    vi.mocked(getPublicHomepageContent).mockResolvedValue(makeContent() as never);
+    vi.mocked(getPublicAnnouncements).mockResolvedValue([
+      {
+        id: 1,
+        title: "Live Music Night",
+        description: "Acoustic sets and seasonal drinks.",
+        eventDateText: "Friday, 7:00 PM",
+        ctaLabel: "See menu",
+        ctaHref: "/menu",
+        displayOrder: 0,
+        imageMedia: { storedFilename: "event.webp", altText: "Musician at the cafe" },
+      },
+      {
+        id: 2,
+        title: "Holiday promotion",
+        description: "Try our seasonal latte.",
+        eventDateText: "",
+        ctaLabel: "Details",
+        ctaHref: "https://example.com/promo",
+        displayOrder: 1,
+        imageMedia: null,
+      },
+    ] as never);
+
+    const { container } = render(await HomePage());
+
+    expect(screen.getByRole("heading", { level: 2, name: "Announcements & events" })).toBeTruthy();
+    expect(screen.getByText("Live Music Night")).toBeTruthy();
+    expect(screen.getByText("Acoustic sets and seasonal drinks.")).toBeTruthy();
+    expect(screen.getByText("Friday, 7:00 PM")).toBeTruthy();
+    expect(screen.getByAltText("Musician at the cafe").getAttribute("src")).toContain("/media/event.webp");
+
+    const internalCta = screen.getByRole("link", { name: "See menu" });
+    expect(internalCta.getAttribute("href")).toBe("/menu");
+    expect(internalCta.getAttribute("target")).toBeNull();
+
+    const externalCta = screen.getByRole("link", { name: "Details" });
+    expect(externalCta.getAttribute("href")).toBe("https://example.com/promo");
+    expect(externalCta.getAttribute("target")).toBe("_blank");
+    expect(externalCta.getAttribute("rel")).toContain("noopener");
+    expect(externalCta.getAttribute("rel")).toContain("noreferrer");
+
+    expect(container.innerHTML).not.toContain("dangerouslySetInnerHTML");
+
+    cleanup();
+    vi.mocked(getPublicAnnouncements).mockResolvedValue([] as never);
+    render(await HomePage());
+    expect(screen.queryByRole("heading", { name: "Announcements & events" })).toBeNull();
   });
 });

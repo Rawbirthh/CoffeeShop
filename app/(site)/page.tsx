@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/site/reveal";
+import { AnnouncementsSection } from "@/components/site/announcements-section";
 import { TestimonialsSection } from "@/components/site/testimonials-section";
 import { getEnabledPublicNavItems } from "@/components/site/public-nav";
+import { getPublicAnnouncements } from "@/models/announcement";
 import { getPublicHomepageContent } from "@/models/homepage";
 import { getPublicPageMetadataByKey } from "@/models/page-metadata";
 import { getPublicSiteSettings } from "@/models/site-settings";
@@ -80,10 +82,11 @@ function CtaLink({
 }
 
 export default async function HomePage() {
-  const [settings, content, testimonials] = await Promise.all([
+  const [settings, content, testimonials, announcements] = await Promise.all([
     getPublicSiteSettings(),
     getPublicHomepageContent(),
     getPublicTestimonials(),
+    getPublicAnnouncements(),
   ]);
 
   // Only implemented public routes are linked (no broken placeholder routes).
@@ -387,6 +390,12 @@ export default async function HomePage() {
 
         return null;
       })}
+
+      {announcements.length > 0 ? (
+        <Reveal>
+          <AnnouncementsSection announcements={announcements} />
+        </Reveal>
+      ) : null}
 
       {testimonials.length > 0 ? (
         <Reveal>
