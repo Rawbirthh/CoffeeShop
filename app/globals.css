@@ -74,6 +74,11 @@
   --chart-4: #d9d2c8;
   --chart-5: #1f1b17;
   --radius: 0.625rem;
+  /* Fixed overlays for photos: these must not flip with the theme. */
+  --hero-scrim: rgb(24 20 17 / 0.58);
+  --overlay-backdrop: rgb(12 10 9 / 0.92);
+  --on-image: #faf8f4;
+  --on-image-muted: rgb(250 248 244 / 0.86);
   --sidebar: #f6f2ec;
   --sidebar-foreground: #1f1b17;
   --sidebar-primary: #5b3a2e;
@@ -117,6 +122,10 @@
   --sidebar-accent-foreground: #f3eee8;
   --sidebar-border: #3d3632;
   --sidebar-ring: #9aaa86;
+  --hero-scrim: rgb(10 8 7 / 0.68);
+  --overlay-backdrop: rgb(12 10 9 / 0.94);
+  --on-image: #faf8f4;
+  --on-image-muted: rgb(250 248 244 / 0.86);
 }
 
 @layer base {
@@ -128,5 +137,54 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Public-only smooth in-page scrolling for the menu category links. */
+.public-scroll {
+  scroll-behavior: smooth;
+  cursor: url("/cursor-coffee.svg") 15 8, auto;
+}
+
+/* Keep the coffee cursor on interactive controls; inputs keep their text cursor. */
+.public-scroll a,
+.public-scroll button,
+.public-scroll [role="button"],
+.public-scroll [role="link"],
+.public-scroll summary,
+.public-scroll select,
+.public-scroll label {
+  cursor: url("/cursor-coffee.svg") 15 8, pointer;
+}
+
+/* Public testimonials marquee (left-to-right). Paused by long press in JS. */
+@keyframes testimonial-marquee-ltr {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.testimonial-marquee-track {
+  animation: testimonial-marquee-ltr var(--marquee-duration, 24s) linear infinite;
+}
+
+.testimonial-marquee-track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* CSS fallback: visitors who prefer reduced motion get no movement at all. */
+@media (prefers-reduced-motion: reduce) {
+  .public-scroll {
+    scroll-behavior: auto;
+  }
+  .public-scroll *,
+  .public-scroll *::before,
+  .public-scroll *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

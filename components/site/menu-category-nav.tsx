@@ -57,8 +57,19 @@ export function MenuCategoryNav({ categories }: { categories: CategoryNavItem[] 
 
   if (categories.length === 0) return null;
 
+  function scrollToCategory(event: React.MouseEvent<HTMLAnchorElement>, slug: string) {
+    setActiveSlug(slug);
+    const target = document.getElementById(sectionId(slug));
+    if (!target) return;
+    event.preventDefault();
+    if (typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+    window.history.replaceState(null, "", `#${sectionId(slug)}`);
+  }
+
   return (
-    <nav aria-label="Menu categories" className="border-b border-border/80">
+    <nav aria-label="Menu categories" className="sticky top-16 z-30 border-b border-border bg-background">
       <ul className="-mb-px flex gap-2 overflow-x-auto pb-px sm:gap-4">
         {categories.map((category) => {
           const isActive = category.slug === activeSlug;
@@ -66,7 +77,7 @@ export function MenuCategoryNav({ categories }: { categories: CategoryNavItem[] 
             <li key={category.id} className="shrink-0">
               <a
                 href={`#${sectionId(category.slug)}`}
-                onClick={() => setActiveSlug(category.slug)}
+                onClick={(event) => scrollToCategory(event, category.slug)}
                 aria-current={isActive ? "location" : undefined}
                 className={`relative inline-flex min-h-11 items-center px-1 py-3 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
@@ -80,7 +91,7 @@ export function MenuCategoryNav({ categories }: { categories: CategoryNavItem[] 
                     <motion.span
                       layoutId="menu-category-indicator"
                       className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      transition={{ type: "spring", stiffness: 420, damping: 26 }}
                     />
                   )
                 ) : null}

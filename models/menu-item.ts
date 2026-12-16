@@ -216,6 +216,56 @@ export function getPublicHighlightedMenuItems() {
   });
 }
 
+// Public-safe featured picks: the admin per-item "Featured" flag, with the same
+// eligibility rules as the homepage's curated featured selection.
+const publicFeaturedMenuItemSelect = {
+  id: true,
+  name: true,
+  slug: true,
+  shortDescription: true,
+  price: true,
+  currency: true,
+  isAvailable: true,
+  imageMedia: {
+    select: {
+      id: true,
+      storedFilename: true,
+      altText: true,
+    },
+  },
+  category: {
+    select: {
+      name: true,
+      slug: true,
+    },
+  },
+} as const;
+
+export type PublicFeaturedMenuItem = {
+  id: number;
+  name: string;
+  slug: string;
+  shortDescription: string;
+  price: unknown; // Prisma Decimal; format at the edge
+  currency: string;
+  isAvailable: boolean;
+  imageMedia: { id: number; storedFilename: string; altText: string } | null;
+  category: { name: string; slug: string };
+};
+
+export function getPublicFeaturedMenuItems(): Promise<PublicFeaturedMenuItem[]> {
+  return prisma.menuItem.findMany({
+    where: {
+      isFeatured: true,
+      isVisible: true,
+      isArchived: false,
+      category: { isActive: true },
+    },
+    orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    select: publicFeaturedMenuItemSelect,
+  });
+}
+
 export function countMenuItemsForCategory(categoryId: number) {
   return prisma.menuItem.count({ where: { categoryId } });
 }

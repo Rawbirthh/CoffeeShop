@@ -49,22 +49,54 @@ vi.mock("@/models/menu-item", () => ({
   getPublicHighlightedMenuItems: vi.fn(),
 }));
 
+vi.mock("@/models/gallery", () => ({
+  getPublicGalleryEntries: vi.fn(),
+}));
+
+vi.mock("@/models/category", () => ({
+  getPublicMenuCategories: vi.fn(),
+}));
+
+vi.mock("@/models/shop-contact", () => ({
+  getPublicShopContact: vi.fn(),
+}));
+
 import HomePage from "@/app/(site)/page";
 import { getPublicHomepageContent } from "@/models/homepage";
 import { getPublicSiteSettings } from "@/models/site-settings";
 import { getPublicTestimonials } from "@/models/testimonial";
 import { getPublicAnnouncements } from "@/models/announcement";
 import { getPublicHighlightedMenuItems } from "@/models/menu-item";
+import { getPublicGalleryEntries } from "@/models/gallery";
+import { getPublicMenuCategories } from "@/models/category";
+import { getPublicShopContact } from "@/models/shop-contact";
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
 
+const emptyContact = {
+  phone: "",
+  email: "",
+  address: "123 Coffee St",
+  mapUrl: "",
+  facebookUrl: "",
+  instagramUrl: "",
+  tiktokUrl: "",
+  xUrl: "",
+  timezone: "UTC",
+  temporaryNotice: null,
+  openingHours: [],
+};
+
 beforeEach(() => {
   vi.mocked(getPublicTestimonials).mockResolvedValue([] as never);
   vi.mocked(getPublicAnnouncements).mockResolvedValue([] as never);
   vi.mocked(getPublicHighlightedMenuItems).mockResolvedValue([] as never);
+  vi.mocked(getPublicGalleryEntries).mockResolvedValue([] as never);
+  vi.mocked(getPublicMenuCategories).mockResolvedValue([] as never);
+  vi.mocked(getPublicShopContact).mockResolvedValue(emptyContact as never);
 });
 
 const settings = {
@@ -157,26 +189,23 @@ describe("Public homepage", () => {
     expect(screen.getByAltText("Latte")).toBeTruthy();
   });
 
-  it("respects section visibility and display order", async () => {
+  it("uses the approved section order and hides invisible homepage sections", async () => {
     vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
     vi.mocked(getPublicHomepageContent).mockResolvedValue(
       makeContent({
-        heroDisplayOrder: 3,
-        introDisplayOrder: 0,
-        featuredDisplayOrder: 1,
         announcementVisible: false,
-        heroVisible: true,
-        introVisible: true,
-        featuredVisible: true,
+        featuredVisible: false,
       }) as never,
     );
 
     const { container } = render(await HomePage());
 
     expect(screen.queryByText("Holiday hours this weekend.")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Featured drinks" })).toBeNull();
     const headings = Array.from(container.querySelectorAll("h1, h2")).map((node) => node.textContent?.trim());
-    expect(headings.indexOf("Made for your daily pause")).toBeLessThan(headings.indexOf("Featured drinks"));
-    expect(headings.indexOf("Featured drinks")).toBeLessThan(headings.indexOf("Fresh coffee, every morning"));
+    expect(headings.indexOf("Fresh coffee, every morning")).toBeLessThan(
+      headings.indexOf("Made for your daily pause"),
+    );
   });
 
   it("shows unavailable label for visible unavailable featured items and no order controls", async () => {
@@ -302,11 +331,11 @@ describe("Public homepage", () => {
     const { container } = render(await HomePage());
 
     expect(screen.getByRole("heading", { level: 2, name: "What guests say" })).toBeTruthy();
-    expect(screen.getByText("Alex M.")).toBeTruthy();
-    expect(screen.getByText("Regular customer")).toBeTruthy();
-    expect(screen.getByText(/Best latte in town\./)).toBeTruthy();
-    expect(screen.getByText("Warm vibes and great coffee.")).toBeTruthy();
-    expect(screen.getByAltText("Alex smiling").getAttribute("src")).toContain("/media/guest.webp");
+    expect(screen.getAllByText("Alex M.").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Regular customer").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Best latte in town\./).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Warm vibes and great coffee.").length).toBeGreaterThan(0);
+    expect(screen.getAllByAltText("Alex smiling")[0]?.getAttribute("src")).toContain("/media/guest.webp");
     expect(container.innerHTML).not.toContain("dangerouslySetInnerHTML");
 
     cleanup();
@@ -343,7 +372,7 @@ describe("Public homepage", () => {
 
     const { container } = render(await HomePage());
 
-    expect(screen.getByRole("heading", { level: 2, name: "Announcements & events" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Live Music Night" })).toBeTruthy();
     expect(screen.getByText("Live Music Night")).toBeTruthy();
     expect(screen.getByText("Acoustic sets and seasonal drinks.")).toBeTruthy();
     expect(screen.getByText("Friday, 7:00 PM")).toBeTruthy();
@@ -364,7 +393,7 @@ describe("Public homepage", () => {
     cleanup();
     vi.mocked(getPublicAnnouncements).mockResolvedValue([] as never);
     render(await HomePage());
-    expect(screen.queryByRole("heading", { name: "Announcements & events" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Live Music Night" })).toBeNull();
   });
 
   it("renders seasonal specials section when eligible highlighted items exist", async () => {
@@ -403,5 +432,85 @@ describe("Public homepage", () => {
     render(await HomePage());
 
     expect(screen.queryByRole("heading", { name: "Seasonal specials" })).toBeNull();
+  });
+
+  it("renders CMS menu categories and the visit block with safe links", async () => {
+    vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
+    vi.mocked(getPublicHomepageContent).mockResolvedValue(makeContent() as never);
+    vi.mocked(getPublicMenuCategories).mockResolvedValue([
+      {
+        id: 1,
+        name: "Coffee",
+        slug: "coffee",
+        description: "Espresso drinks.",
+        imageMedia: { storedFilename: "coffee.webp", altText: "Coffee bar" },
+      },
+    ] as never);
+    vi.mocked(getPublicShopContact).mockResolvedValue({
+      ...emptyContact,
+      email: "hello@coffeeshop.test",
+      mapUrl: "https://maps.example.com/shop",
+      openingHours: [{ dayOfWeek: 0, label: "Monday", isClosed: false, openTime: "08:00", closeTime: "17:00" }],
+    } as never);
+
+    const { container } = render(await HomePage());
+
+    expect(screen.getByRole("heading", { name: "Coffee" })).toBeTruthy();
+    expect(container.querySelector('a[href="/menu#category-coffee"]')).toBeTruthy();
+    expect(screen.getByText("Espresso drinks.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "hello@coffeeshop.test" }).getAttribute("href")).toBe(
+      "mailto:hello@coffeeshop.test",
+    );
+    expect(screen.getByText("Monday")).toBeTruthy();
+    expect(screen.getByText("08:00 - 17:00")).toBeTruthy();
+  });
+
+  it("renders a Featured-flagged item using the safe public shape", async () => {
+    vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
+    vi.mocked(getPublicHomepageContent).mockResolvedValue(
+      makeContent({
+        featuredHeading: "Featured drinks",
+        featuredItems: [
+          {
+            id: 12,
+            name: "Cortado",
+            slug: "cortado",
+            shortDescription: "Short and strong.",
+            price: "3.50",
+            currency: "USD",
+            isAvailable: true,
+            imageMedia: { id: 30, storedFilename: "cortado.webp", altText: "Cortado glass" },
+            category: { name: "Coffee", slug: "coffee" },
+          },
+        ],
+      }) as never,
+    );
+
+    render(await HomePage());
+
+    expect(screen.getByRole("heading", { level: 2, name: "Featured drinks" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: "Cortado" })).toBeTruthy();
+    expect(screen.getByText("USD 3.50")).toBeTruthy();
+    expect(screen.getByAltText("Cortado glass").getAttribute("src")).toContain("/media/cortado.webp");
+  });
+
+  it("uses visible gallery photos in the story section and hides them when empty", async () => {
+    vi.mocked(getPublicSiteSettings).mockResolvedValue(settings as never);
+    vi.mocked(getPublicHomepageContent).mockResolvedValue(makeContent() as never);
+    vi.mocked(getPublicGalleryEntries).mockResolvedValue([
+      { id: 3, caption: "Our corner", altText: "Corner seat", imageMedia: { storedFilename: "corner.webp", altText: "Media alt" } },
+      { id: 4, caption: "", altText: "Latte art", imageMedia: { storedFilename: "latte.webp", altText: "Media alt" } },
+    ] as never);
+
+    const { container } = render(await HomePage());
+
+    expect(screen.getByAltText("Corner seat")).toBeTruthy();
+    expect(screen.getByAltText("Latte art")).toBeTruthy();
+    expect(container.querySelectorAll("img").length).toBeGreaterThanOrEqual(4);
+
+    cleanup();
+    vi.mocked(getPublicGalleryEntries).mockResolvedValue([] as never);
+    render(await HomePage());
+    expect(screen.queryByAltText("Corner seat")).toBeNull();
   });
 });

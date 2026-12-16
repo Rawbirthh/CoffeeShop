@@ -20,6 +20,7 @@ import {
   countMenuItemsForCategory,
   createMenuItem,
   getMenuItemById,
+  getPublicFeaturedMenuItems,
   getPublicHighlightedMenuItems,
   listMenuItems,
   setMenuItemFlags,
@@ -176,6 +177,33 @@ describe("menu item model", () => {
         highlightLabel: true,
         imageMedia: { select: { storedFilename: true, altText: true } },
         category: { select: { id: true, name: true, slug: true } },
+      },
+    });
+  });
+
+  it("lists public Featured items with safe eligibility filters and fields", async () => {
+    mockPrisma.menuItem.findMany.mockResolvedValue([]);
+
+    await getPublicFeaturedMenuItems();
+
+    expect(mockPrisma.menuItem.findMany).toHaveBeenCalledWith({
+      where: {
+        isFeatured: true,
+        isVisible: true,
+        isArchived: false,
+        category: { isActive: true },
+      },
+      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        shortDescription: true,
+        price: true,
+        currency: true,
+        isAvailable: true,
+        imageMedia: { select: { id: true, storedFilename: true, altText: true } },
+        category: { select: { name: true, slug: true } },
       },
     });
   });

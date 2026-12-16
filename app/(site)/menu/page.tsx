@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import { HoverLift } from "@/components/site/hover-lift";
 import { MenuCategoryNav } from "@/components/site/menu-category-nav";
 import { Reveal } from "@/components/site/reveal";
+import { Stagger, StaggerItem } from "@/components/site/stagger";
 import { getPublicMenuCategories } from "@/models/category";
 import { getPublicPageMetadataByKey } from "@/models/page-metadata";
 import { getPublicSiteSettings } from "@/models/site-settings";
@@ -62,17 +65,14 @@ export default async function MenuPage() {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:gap-14 lg:px-8 lg:py-20">
-      <Reveal className="max-w-3xl space-y-5" y={20}>
-        <p className="text-sm font-medium tracking-wide text-muted-foreground">{settings.siteName}</p>
-        <div className="space-y-4">
-          <h1 className="font-heading text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            Our menu
-          </h1>
-          <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            {settings.tagline || "Explore our drinks and treats, made for everyday moments."}
-          </p>
-        </div>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:gap-16 lg:px-8 lg:py-20">
+      <Reveal className="max-w-3xl space-y-5">
+        <h1 className="font-heading text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          Our menu
+        </h1>
+        <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+          {settings.tagline || "Explore our drinks and treats, made for everyday moments."}
+        </p>
       </Reveal>
 
       {visibleCategories.length === 0 ? (
@@ -84,173 +84,137 @@ export default async function MenuPage() {
         </section>
       ) : (
         <>
-          <div className="space-y-4">
-            <div className="flex items-end justify-between gap-4">
-              <p className="text-sm text-muted-foreground">
-                {itemCount} {itemCount === 1 ? "item" : "items"} across {visibleCategories.length}{" "}
-                {visibleCategories.length === 1 ? "category" : "categories"}
-              </p>
-            </div>
+          <Reveal className="space-y-4" delay={0.08}>
+            <p className="text-sm text-muted-foreground">
+              {itemCount} {itemCount === 1 ? "item" : "items"} across {visibleCategories.length}{" "}
+              {visibleCategories.length === 1 ? "category" : "categories"}
+            </p>
             <MenuCategoryNav categories={visibleCategories.map(({ id, name, slug }) => ({ id, name, slug }))} />
-          </div>
+          </Reveal>
 
           {seasonalSpecials.length > 0 ? (
-            <Reveal>
-              <section aria-labelledby="seasonal-specials-heading" className="space-y-6">
-                <div className="max-w-2xl space-y-3">
-                  <p className="text-sm font-medium tracking-wide text-muted-foreground">From the menu</p>
-                  <div className="space-y-2">
-                    <h2
-                      id="seasonal-specials-heading"
-                      className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
-                    >
-                      Seasonal specials
-                    </h2>
-                    <p className="text-sm leading-6 text-muted-foreground sm:text-base">
-                      A few limited picks our team is excited to share right now.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                  {seasonalSpecials.map((item) => (
-                    <article
-                      key={`special-${item.id}`}
-                      className="group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:transform-none"
-                    >
-                      {item.imageMedia ? (
-                        <div className="overflow-hidden border-b bg-muted/20">
-                          <Image
-                            src={mediaPath(item.imageMedia.storedFilename)}
-                            alt={item.imageMedia.altText || item.name}
-                            width={800}
-                            height={600}
-                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                            className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] group-focus-within:scale-[1.03] motion-reduce:transition-none motion-reduce:transform-none"
-                            unoptimized
-                          />
-                        </div>
-                      ) : (
-                        <div className="flex aspect-[4/3] items-center justify-center border-b bg-secondary/40 px-6 text-center text-sm text-muted-foreground">
-                          Photo coming soon
-                        </div>
-                      )}
-
-                      <div className="space-y-3 p-5">
+            <section aria-labelledby="seasonal-specials-heading" className="space-y-6">
+              <Reveal>
+                <h2
+                  id="seasonal-specials-heading"
+                  className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+                >
+                  Seasonal specials
+                </h2>
+              </Reveal>
+              <Stagger className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" step={0.1} trigger="inView">
+                {seasonalSpecials.map((item) => (
+                  <StaggerItem key={`special-${item.id}`} className="h-full">
+                    <HoverLift className="group h-full">
+                      <article className="relative flex h-full flex-col overflow-hidden rounded-xl border bg-card p-5 before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:ring-1 before:ring-inset before:ring-ring before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100 focus-within:before:opacity-100">
                         <div className="flex items-start justify-between gap-4">
                           <div className="space-y-1">
-                            <p className="text-xs font-medium tracking-wide text-muted-foreground">{item.categoryName}</p>
+                            <p className="text-xs text-muted-foreground">{item.categoryName}</p>
                             <h3 className="text-lg font-semibold tracking-tight text-foreground">{item.name}</h3>
                           </div>
                           <p className="shrink-0 text-sm font-medium text-foreground">
                             {formatPrice(item.price, item.currency)}
                           </p>
                         </div>
-
                         {item.shortDescription ? (
-                          <p className="text-sm leading-6 text-muted-foreground">{item.shortDescription}</p>
+                          <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.shortDescription}</p>
                         ) : null}
-
-                        <div className="flex flex-wrap gap-2">
-                          <p className="inline-flex rounded-full border border-[#d8c9a8] bg-[#f6f1e6] px-2.5 py-1 text-xs font-medium text-[#6a5a3a]">
+                        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+                          <p className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
                             {item.highlightLabel.trim() || "Special"}
                           </p>
                           {!item.isAvailable ? (
-                            <p className="inline-flex rounded-full border border-[#d8c9a8] bg-[#f6f1e6] px-2.5 py-1 text-xs font-medium text-[#6a5a3a]">
+                            <p className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
                               Unavailable
                             </p>
                           ) : null}
                         </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            </Reveal>
+                      </article>
+                    </HoverLift>
+                  </StaggerItem>
+                ))}
+              </Stagger>
+            </section>
           ) : null}
 
           <div className="space-y-14 lg:space-y-16">
-            {visibleCategories.map((category, index) => (
-              <Reveal key={category.id} delay={index === 0 ? 0.04 : 0}>
-                <section
-                  id={sectionId(category.slug)}
-                  aria-labelledby={`${sectionId(category.slug)}-heading`}
-                  className="scroll-mt-24 space-y-6"
-                >
-                  <div className="max-w-2xl space-y-3">
-                    <p className="text-sm font-medium tracking-wide text-muted-foreground">Category</p>
-                    <div className="space-y-2">
-                      <h2
-                        id={`${sectionId(category.slug)}-heading`}
-                        className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
-                      >
-                        {category.name}
-                      </h2>
-                      {category.description ? (
-                        <p className="text-sm leading-6 text-muted-foreground sm:text-base">{category.description}</p>
-                      ) : null}
-                    </div>
-                  </div>
+            {visibleCategories.map((category) => (
+              <section
+                key={category.id}
+                id={sectionId(category.slug)}
+                aria-labelledby={`${sectionId(category.slug)}-heading`}
+                className="scroll-mt-32 space-y-6"
+              >
+                <Reveal className="max-w-2xl space-y-3">
+                  <h2
+                    id={`${sectionId(category.slug)}-heading`}
+                    className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
+                  >
+                    {category.name}
+                  </h2>
+                  {category.description ? (
+                    <p className="text-sm leading-6 text-muted-foreground sm:text-base">{category.description}</p>
+                  ) : null}
+                </Reveal>
 
-                  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {category.menuItems.map((item) => (
-                      <article
-                        key={item.id}
-                        className="group overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:transform-none"
-                      >
+                <Stagger as="ul" className="divide-y divide-border/70 border-y border-border/70" step={0.1} trigger="inView">
+                  {category.menuItems.map((item) => (
+                    <StaggerItem
+                      as="li"
+                      key={item.id}
+                      className="group relative flex gap-4 py-4 transition-colors duration-300 hover:bg-secondary/50 focus-within:bg-secondary/50 sm:gap-6"
+                    >
+                      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border bg-muted/20 sm:h-24 sm:w-24">
                         {item.imageMedia ? (
-                          <div className="overflow-hidden border-b bg-muted/20">
-                            <Image
-                              src={mediaPath(item.imageMedia.storedFilename)}
-                              alt={item.imageMedia.altText || item.name}
-                              width={800}
-                              height={600}
-                              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                              className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] group-focus-within:scale-[1.03] motion-reduce:transition-none motion-reduce:transform-none"
-                              unoptimized
-                            />
-                          </div>
+                          <Image
+                            src={mediaPath(item.imageMedia.storedFilename)}
+                            alt={item.imageMedia.altText || item.name}
+                            fill
+                            sizes="96px"
+                            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.08] group-focus-within:scale-[1.08] motion-reduce:transition-none motion-reduce:transform-none"
+                            unoptimized
+                          />
                         ) : (
-                          <div className="flex aspect-[4/3] items-center justify-center border-b bg-secondary/40 px-6 text-center text-sm text-muted-foreground">
+                          <span className="flex h-full items-center justify-center px-2 text-center text-xs text-muted-foreground">
                             Photo coming soon
-                          </div>
+                          </span>
                         )}
+                      </div>
 
-                        <div className="space-y-3 p-5">
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="space-y-1">
-                              <p className="text-xs font-medium tracking-wide text-muted-foreground">{category.name}</p>
-                              <h3 className="text-lg font-semibold tracking-tight text-foreground">{item.name}</h3>
-                            </div>
-                            <p className="shrink-0 text-sm font-medium text-foreground">
-                              {formatPrice(item.price, item.currency)}
-                            </p>
-                          </div>
-
-                          {item.shortDescription ? (
-                            <p className="text-sm leading-6 text-muted-foreground">{item.shortDescription}</p>
-                          ) : null}
-
-                          {item.isSeasonalSpecial || !item.isAvailable ? (
-                            <div className="flex flex-wrap gap-2">
-                              {item.isSeasonalSpecial ? (
-                                <p className="inline-flex rounded-full border border-[#d8c9a8] bg-[#f6f1e6] px-2.5 py-1 text-xs font-medium text-[#6a5a3a]">
-                                  {item.highlightLabel.trim() || "Special"}
-                                </p>
-                              ) : null}
-                              {!item.isAvailable ? (
-                                <p className="inline-flex rounded-full border border-[#d8c9a8] bg-[#f6f1e6] px-2.5 py-1 text-xs font-medium text-[#6a5a3a]">
-                                  Unavailable
-                                </p>
-                              ) : null}
-                            </div>
-                          ) : null}
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex items-start justify-between gap-4">
+                          <h3 className="text-lg font-semibold tracking-tight text-foreground">{item.name}</h3>
+                          <p className="shrink-0 text-sm font-medium text-foreground">
+                            {formatPrice(item.price, item.currency)}
+                          </p>
                         </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              </Reveal>
+                        {item.shortDescription ? (
+                          <p className="text-sm leading-6 text-muted-foreground">{item.shortDescription}</p>
+                        ) : null}
+                        {item.isSeasonalSpecial || !item.isAvailable ? (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {item.isSeasonalSpecial ? (
+                              <p className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                                {item.highlightLabel.trim() || "Special"}
+                              </p>
+                            ) : null}
+                            {!item.isAvailable ? (
+                              <p className="inline-flex rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                                Unavailable
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="hidden h-4 w-4 shrink-0 -translate-x-2 self-center text-primary opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:translate-x-0 group-focus-within:opacity-100 motion-reduce:transition-none motion-reduce:transform-none sm:block"
+                      />
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              </section>
             ))}
           </div>
         </>

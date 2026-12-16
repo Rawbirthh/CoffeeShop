@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Simple coffee cup cursor for the public site. Hotspot is near the top-left steam. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 13h11v8.5a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3z" fill="#f3eee8" stroke="#3a2a22" stroke-width="1.4"/>
+    <path d="M21 15h1.8a2.1 2.1 0 0 1 0 4.2H21" fill="#efe7dc" stroke="#3a2a22" stroke-width="1.4"/>
+    <path d="M10 13h11" stroke="#3a2a22" stroke-width="1.4"/>
+    <path d="M12.2 8.2c0 1.1.9 1.1.9 2.2M15 7.2c0 1.1.9 1.1.9 2.2M17.8 8.2c0 1.1.9 1.1.9 2.2" stroke="#6e7a5a" stroke-width="1.3"/>
+  </g>
+</svg>

@@ -103,7 +103,7 @@ describe("Public about page", () => {
     const ui = await AboutPage();
     const { container } = render(ui);
 
-    expect(screen.getByText("Safe title")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Safe title" })).toBeTruthy();
     expect(screen.getByText("Hello <script>alert('xss')</script>")).toBeTruthy();
     expect(container.querySelector("script")).toBeNull();
     expect(screen.queryByText("Mission")).toBeNull();

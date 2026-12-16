@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MobileNav } from "@/components/site/mobile-nav";
+import { ScrollHeader } from "@/components/site/scroll-header";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import type { PublicNavItem } from "@/components/site/public-nav";
 import type { PublicSiteSettings } from "@/models/site-settings";
@@ -17,11 +18,11 @@ export function SiteHeader({
   navItems: PublicNavItem[];
 }) {
   return (
-    <header className="relative border-b border-border/80 bg-background/95">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+    <ScrollHeader>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-3 rounded-sm text-foreground transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 items-center gap-3 rounded-sm text-foreground transition-transform duration-300 hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:transform-none"
         >
           {settings.logoMedia ? (
             <Image
@@ -44,7 +45,7 @@ export function SiteHeader({
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group/link relative inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors duration-300 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none"
                   >
                     {item.label}
                   </Link>
@@ -57,6 +58,6 @@ export function SiteHeader({
           <MobileNav items={navItems} />
         </div>
       </div>
-    </header>
+    </ScrollHeader>
   );
 }

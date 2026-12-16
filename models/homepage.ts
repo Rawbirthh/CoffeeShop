@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getPublicFeaturedMenuItems } from "@/models/menu-item";
 import type { HomepageContentInput } from "@/validations/homepage";
 
 const homepageFeaturedItemSelect = {
@@ -181,7 +182,7 @@ export const defaultPublicHomepageContent: PublicHomepageContent = {
   announcementVisible: false,
   announcementDisplayOrder: 1,
   featuredHeading: "Featured drinks",
-  featuredVisible: false,
+  featuredVisible: true,
   featuredDisplayOrder: 2,
   introHeading: "",
   introBody: "",
@@ -306,13 +307,34 @@ export function listEligibleFeaturedMenuItems() {
   });
 }
 
-export async function getPublicHomepageContent(): Promise<PublicHomepageContent> {
-  const content = await prisma.homepageContent.findUnique({
-    where: { id: 1 },
-    select: publicHomepageContentSelect,
-  });
+// Curated (Homepage page) picks keep their saved order; the per-item Featured
+// checkbox adds anything else. Deduplicate by id so an item appears only once.
+function mergeFeaturedItems(
+  curated: PublicHomepageFeaturedItem[],
+  flagged: PublicHomepageFeaturedItem[],
+): PublicHomepageFeaturedItem[] {
+  const seen = new Set<number>();
+  const merged: PublicHomepageFeaturedItem[] = [];
+  for (const item of [...curated, ...flagged]) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    merged.push(item);
+  }
+  return merged;
+}
 
-  if (!content) return defaultPublicHomepageContent;
+export async function getPublicHomepageContent(): Promise<PublicHomepageContent> {
+  const [content, flagged] = await Promise.all([
+    prisma.homepageContent.findUnique({
+      where: { id: 1 },
+      select: publicHomepageContentSelect,
+    }),
+    getPublicFeaturedMenuItems(),
+  ]);
+
+  if (!content) {
+    return { ...defaultPublicHomepageContent, featuredItems: mergeFeaturedItems([], flagged) };
+  }
 
   return {
     heroHeadline: content.heroHeadline,
@@ -337,16 +359,19 @@ export async function getPublicHomepageContent(): Promise<PublicHomepageContent>
     introDisplayOrder: content.introDisplayOrder,
     heroImage: content.heroImage,
     introImage: content.introImage,
-    featuredItems: content.featuredItems.map((entry) => ({
-      id: entry.menuItem.id,
-      name: entry.menuItem.name,
-      slug: entry.menuItem.slug,
-      shortDescription: entry.menuItem.shortDescription,
-      price: entry.menuItem.price,
-      currency: entry.menuItem.currency,
-      isAvailable: entry.menuItem.isAvailable,
-      imageMedia: entry.menuItem.imageMedia,
-      category: entry.menuItem.category,
-    })),
+    featuredItems: mergeFeaturedItems(
+      content.featuredItems.map((entry) => ({
+        id: entry.menuItem.id,
+        name: entry.menuItem.name,
+        slug: entry.menuItem.slug,
+        shortDescription: entry.menuItem.shortDescription,
+        price: entry.menuItem.price,
+        currency: entry.menuItem.currency,
+        isAvailable: entry.menuItem.isAvailable,
+        imageMedia: entry.menuItem.imageMedia,
+        category: entry.menuItem.category,
+      })),
+      flagged,
+    ),
   };
 }
