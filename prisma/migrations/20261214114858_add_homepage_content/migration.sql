@@ -2,7 +2,7 @@
 CREATE TABLE `HomepageContent` (
     `id` INTEGER NOT NULL DEFAULT 1,
     `heroHeadline` VARCHAR(191) NOT NULL DEFAULT '',
-    `heroSubheadline` TEXT NOT NULL DEFAULT '',
+    `heroSubheadline` TEXT NOT NULL,
     `heroImageMediaId` INTEGER NULL,
     `primaryCtaLabel` VARCHAR(191) NOT NULL DEFAULT '',
     `primaryCtaHref` VARCHAR(191) NOT NULL DEFAULT '',
@@ -19,7 +19,7 @@ CREATE TABLE `HomepageContent` (
     `featuredVisible` BOOLEAN NOT NULL DEFAULT true,
     `featuredDisplayOrder` INTEGER NOT NULL DEFAULT 2,
     `introHeading` VARCHAR(191) NOT NULL DEFAULT '',
-    `introBody` TEXT NOT NULL DEFAULT '',
+    `introBody` TEXT NOT NULL,
     `introImageMediaId` INTEGER NULL,
     `introVisible` BOOLEAN NOT NULL DEFAULT true,
     `introDisplayOrder` INTEGER NOT NULL DEFAULT 3,

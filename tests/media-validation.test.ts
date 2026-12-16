@@ -29,10 +29,10 @@ describe("validateUploadFile", () => {
   });
 
   it("rejects oversized files", () => {
-    const result = validateUploadFile(makeFile("big.png", "image/png", 5 * 1024 * 1024 + 1));
+    const result = validateUploadFile(makeFile("big.png", "image/png", 4 * 1024 * 1024 + 1));
     expect(result).toEqual({
       ok: false,
-      error: "Image is too large. Maximum size is 5 MB.",
+      error: "Image is too large. Maximum size is 4 MB.",
     });
   });
 });

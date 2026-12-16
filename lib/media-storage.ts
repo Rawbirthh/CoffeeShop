@@ -1,12 +1,10 @@
 ﻿import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { del, get, put } from "@vercel/blob";
 
-// Private file storage (outside public/), like Laravel's storage/app.
-// Only the controlled /media/[filename] route serves these bytes.
-const MEDIA_DIR = path.join(process.cwd(), "storage", "uploads", "media");
+// Private Vercel Blob storage. The database stores only the opaque filename;
+// the /media/[filename] route streams the bytes to visitors.
 
-export const MAX_MEDIA_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_MEDIA_BYTES = 4 * 1024 * 1024; // 4 MB (Vercel functions accept 4.5 MB bodies)
 
 export const ALLOWED_IMAGE_TYPES = {
   "image/jpeg": { ext: "jpg", label: "JPEG" },
@@ -66,45 +64,47 @@ export function isStoredFilenameSafe(filename: string): boolean {
   return STORED_FILENAME_RE.test(filename);
 }
 
-// Resolve a stored filename to an absolute path and refuse path traversal.
-export function resolveMediaPath(storedFilename: string): string {
+export function mediaPublicPath(storedFilename: string): string {
+  // The route validates the filename again before reading from Blob storage.
+  return `/media/${encodeURIComponent(storedFilename)}`;
+}
+
+function assertStoredFilename(storedFilename: string): void {
   if (!isStoredFilenameSafe(storedFilename)) {
     throw new Error("Invalid media filename.");
   }
-
-  const fullPath = path.resolve(MEDIA_DIR, storedFilename);
-  const mediaDirResolved = path.resolve(MEDIA_DIR);
-  const relative = path.relative(mediaDirResolved, fullPath);
-  if (relative.startsWith("..") || path.isAbsolute(relative)) {
-    throw new Error("Invalid media path.");
-  }
-
-  return fullPath;
 }
 
 export async function saveMediaFile(
   buffer: Buffer,
   mimeType: AllowedImageMime,
 ): Promise<string> {
-  await mkdir(MEDIA_DIR, { recursive: true });
   const ext = ALLOWED_IMAGE_TYPES[mimeType].ext;
   const storedFilename = `${randomUUID()}.${ext}`;
-  const fullPath = resolveMediaPath(storedFilename);
-  await writeFile(fullPath, buffer, { flag: "wx" }); // fail if it somehow exists
+
+  // addRandomSuffix:false keeps the filename we generate and store in the DB.
+  await put(storedFilename, buffer, {
+    access: "private",
+    addRandomSuffix: false,
+    contentType: mimeType,
+  });
+
   return storedFilename;
 }
 
 export async function readMediaFile(storedFilename: string): Promise<Buffer> {
-  const fullPath = resolveMediaPath(storedFilename);
-  return readFile(fullPath);
+  assertStoredFilename(storedFilename);
+
+  const result = await get(storedFilename, { access: "private" });
+  if (!result || result.statusCode !== 200 || !result.stream) {
+    throw new Error("Media file not found.");
+  }
+
+  const response = new Response(result.stream);
+  return Buffer.from(await response.arrayBuffer());
 }
 
 export async function deleteMediaFile(storedFilename: string): Promise<void> {
-  const fullPath = resolveMediaPath(storedFilename);
-  await rm(fullPath, { force: true });
-}
-
-export function mediaPublicPath(storedFilename: string): string {
-  // The route validates the filename again before reading from disk.
-  return `/media/${encodeURIComponent(storedFilename)}`;
+  assertStoredFilename(storedFilename);
+  await del(storedFilename);
 }

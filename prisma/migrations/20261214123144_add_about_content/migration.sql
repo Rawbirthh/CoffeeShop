@@ -2,12 +2,12 @@
 CREATE TABLE `AboutContent` (
     `id` INTEGER NOT NULL DEFAULT 1,
     `title` VARCHAR(191) NOT NULL DEFAULT '',
-    `intro` TEXT NOT NULL DEFAULT '',
+    `intro` TEXT NOT NULL,
     `heroImageMediaId` INTEGER NULL,
     `missionTitle` VARCHAR(191) NOT NULL DEFAULT '',
-    `missionBody` TEXT NOT NULL DEFAULT '',
+    `missionBody` TEXT NOT NULL,
     `valuesTitle` VARCHAR(191) NOT NULL DEFAULT '',
-    `valuesBody` TEXT NOT NULL DEFAULT '',
+    `valuesBody` TEXT NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 

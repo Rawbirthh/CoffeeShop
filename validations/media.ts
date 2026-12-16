@@ -35,7 +35,10 @@ export function validateUploadFile(file: unknown): { ok: true; file: File } | { 
   }
 
   if (file.size > MAX_MEDIA_BYTES) {
-    return { ok: false, error: "Image is too large. Maximum size is 5 MB." };
+    return {
+      ok: false,
+      error: `Image is too large. Maximum size is ${MAX_MEDIA_BYTES / (1024 * 1024)} MB.`,
+    };
   }
 
   // The browser-provided MIME is only a first hint; the action also checks magic bytes.

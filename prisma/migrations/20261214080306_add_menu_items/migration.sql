@@ -4,7 +4,7 @@ CREATE TABLE `MenuItem` (
     `name` VARCHAR(191) NOT NULL,
     `slug` VARCHAR(191) NOT NULL,
     `shortDescription` VARCHAR(191) NOT NULL,
-    `longDescription` TEXT NOT NULL DEFAULT '',
+    `longDescription` TEXT NOT NULL,
     `price` DECIMAL(10, 2) NOT NULL,
     `currency` VARCHAR(3) NOT NULL DEFAULT 'USD',
     `categoryId` INTEGER NOT NULL,

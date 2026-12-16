@@ -17,6 +17,7 @@
     "@base-ui/react": "^1.9.0",
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@vercel/blob": "^2.9.0",
     "argon2": "^0.45.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
