@@ -82,22 +82,10 @@ export const defaultPublicSiteSettings: PublicSiteSettings = {
 };
 
 export function getSiteSettings() {
-  return prisma.siteSettings
-    .findUnique({
-      where: { id: 1 },
-      select: siteSettingsSelect,
-    })
-    .catch((error: unknown) => {
-      // TEMP DEBUG — remove after diagnosing the production connection failure.
-      console.error(
-        "DB_DEBUG_CAUSE",
-        JSON.stringify(
-          (error as { meta?: { driverAdapterError?: { cause?: unknown } } })?.meta
-            ?.driverAdapterError?.cause ?? (error as Error)?.message,
-        ),
-      );
-      throw error;
-    });
+  return prisma.siteSettings.findUnique({
+    where: { id: 1 },
+    select: siteSettingsSelect,
+  });
 }
 
 export async function getOrCreateSiteSettings(): Promise<SiteSettingsRecord> {
@@ -135,22 +123,10 @@ export async function updateSiteSettings(data: SiteSettingsInput): Promise<SiteS
 
 // Public-safe read: no internal timestamps, no secrets, no admin-only fields.
 export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
-  const settings = await prisma.siteSettings
-    .findUnique({
-      where: { id: 1 },
-      select: publicSiteSettingsSelect,
-    })
-    .catch((error: unknown) => {
-      // TEMP DEBUG — remove after diagnosing the production connection failure.
-      console.error(
-        "DB_DEBUG_CAUSE",
-        JSON.stringify(
-          (error as { meta?: { driverAdapterError?: { cause?: unknown } } })?.meta
-            ?.driverAdapterError?.cause ?? (error as Error)?.message,
-        ),
-      );
-      throw error;
-    });
+  const settings = await prisma.siteSettings.findUnique({
+    where: { id: 1 },
+    select: publicSiteSettingsSelect,
+  });
 
   if (!settings) return defaultPublicSiteSettings;
 

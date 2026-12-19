@@ -20,6 +20,8 @@ function createAdapter() {
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
     database: decodeURIComponent(url.pathname.slice(1)),
+    // Vercel and TiDB can be in different regions; the driver's 1s default is too short.
+    connectTimeout: 10000,
     ssl: { ca, rejectUnauthorized: true },
   });
 }
