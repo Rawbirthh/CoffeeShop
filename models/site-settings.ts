@@ -82,10 +82,22 @@ export const defaultPublicSiteSettings: PublicSiteSettings = {
 };
 
 export function getSiteSettings() {
-  return prisma.siteSettings.findUnique({
-    where: { id: 1 },
-    select: siteSettingsSelect,
-  });
+  return prisma.siteSettings
+    .findUnique({
+      where: { id: 1 },
+      select: siteSettingsSelect,
+    })
+    .catch((error: unknown) => {
+      // TEMP DEBUG — remove after diagnosing the production connection failure.
+      console.error(
+        "DB_DEBUG_CAUSE",
+        JSON.stringify(
+          (error as { meta?: { driverAdapterError?: { cause?: unknown } } })?.meta
+            ?.driverAdapterError?.cause ?? (error as Error)?.message,
+        ),
+      );
+      throw error;
+    });
 }
 
 export async function getOrCreateSiteSettings(): Promise<SiteSettingsRecord> {
