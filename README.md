@@ -5,6 +5,7 @@ CoffeeShop is a small, content-managed marketing and menu website for one coffee
 - Product source of truth: [`project-overview.md`](project-overview.md)
 - Engineering rules: [`AGENTS.md`](AGENTS.md)
 - Workflow and commands: [`WORKFLOW.md`](WORKFLOW.md)
+- Production deployment: [`docs/deployment.md`](docs/deployment.md)
 
 ## Product summary
 
@@ -21,6 +22,7 @@ Out of scope for the initial roadmap: shopping cart, checkout, online payment, d
 
 ## What works today
 
+- **Live deployment:** the app runs on Vercel Hobby with TiDB Cloud (MySQL-compatible) and a private Vercel Blob store. See [`docs/deployment.md`](docs/deployment.md).
 - **Public site:** CMS-driven public pages for `/`, `/menu`, `/about`, `/gallery`, and `/contact` with shared header/footer, light/dark theme toggle, and page metadata/social sharing fallbacks.
 - **Public contact form:** `/contact` accepts validated messages (honeypot + in-memory rate limit). Submissions are stored for admin review; no email provider is configured.
 - **Authentication:** `/login` accepts an email and password. Passwords are verified with Argon2id; login errors are generic and never reveal whether an account exists. There is no public sign-up route.
@@ -33,10 +35,11 @@ Out of scope for the initial roadmap: shopping cart, checkout, online payment, d
 ## Media storage
 
 - Admins upload images from `/admin/media` (protected by `requireAdmin()`).
-- Allowed formats: JPEG, PNG, WebP. Max size: 5 MB. Real type is detected from file bytes (magic numbers), not browser MIME/extension.
-- Files are stored privately in `storage/uploads/media/` (outside `public/`) with opaque UUID filenames. Metadata is stored in the `Media` table.
-- Images are served by the controlled read route `/media/[filename]`, which only serves files that match a `Media` DB record.
+- Allowed formats: JPEG, PNG, WebP. App-level max size: 4 MB (Vercel function bodies cap at 4.5 MB). Real type is detected from file bytes (magic numbers), not browser MIME/extension.
+- Files are stored in a **private Vercel Blob store** with opaque UUID filenames; metadata is stored in the `Media` table. The store is private, so files are not directly public.
+- Images are served by the controlled read route `/media/[filename]`, which streams bytes from Blob and only serves files that match a `Media` DB record.
 - Delete is blocked when a media record is still referenced by site content.
+- **Known limitation:** Next.js Server Actions default to a 1 MB request body, so new uploads above 1 MB are rejected before the action runs. Existing images are unaffected. See `docs/deployment.md`.
 
 ## Architecture
 
@@ -45,7 +48,7 @@ Browser
    |
    |  GET/POST pages + Server Actions (cookie: coffeeshop_session)
    v
-Next.js 16 App Router (Server Components by default)
+Vercel Hobby (Next.js 16 App Router, Server Components by default)
    |
    +--> VIEW      app/(site)/**, app/login/, app/admin/**
    +--> CONTROLLER actions/*.ts (Server Actions)
@@ -53,9 +56,14 @@ Next.js 16 App Router (Server Components by default)
    +--> MODEL     models/*.ts (plain Prisma query functions)
    +--> lib/      prisma.ts, auth.ts, session.ts, media-storage.ts, site-metadata.ts, contact-rate-limit.ts
                     |
-                    v
-              MySQL on XAMPP port 3309 (coffeeshop)
-              via Prisma 7 + @prisma/adapter-mariadb
+                    +--> TiDB Cloud Serverless (production, MySQL-compatible)
+                    |      Prisma 7 + @prisma/adapter-mariadb
+                    |      TLS CA from TIDB_SSL_CA, 10s connect timeout
+                    |
+                    +--> MariaDB on XAMPP port 3309 (local development)
+                    |
+                    +--> Vercel Blob (private media store)
+                           @vercel/blob put/get/del
 ```
 
 Design rules:
@@ -94,7 +102,9 @@ Design rules:
 | Framework | Next.js 16.5.1, App Router, React 19, Turbopack |
 | Styling | Tailwind CSS v4, shadcn/ui, CSS tokens in `app/globals.css` |
 | Motion / icons | `motion` (from `motion/react`), `lucide-react` |
-| Database | MySQL/MariaDB on XAMPP port 3309 |
+| Hosting | Vercel Hobby (GitHub-driven deploys) |
+| Database | TiDB Cloud Serverless (production, MySQL-compatible); MariaDB/XAMPP port 3309 (local) |
+| Media storage | Vercel Blob, private store (`@vercel/blob`) |
 | ORM | Prisma 7.10.1 (pinned), `@prisma/adapter-mariadb` |
 | Validation | Zod 4 |
 | Auth | Argon2id via `argon2`, JWT via `jose` 6 (HS256) |
@@ -133,6 +143,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 Never commit `.env` and never paste its values into chat or source files. `.env.example` contains placeholders only.
 
+Media storage uses Vercel Blob in every environment. For local media work, run `pnpm dlx vercel env pull .env.local` after linking the project so `BLOB_READ_WRITE_TOKEN` is available.
+
 ### 3. Generate the client and migrate
 
 ```powershell
@@ -165,7 +177,9 @@ Source of truth: `.env.example` (names and placeholders only).
 
 | Area | Key variables | Notes |
 |---|---|---|
-| Database | `DATABASE_URL` | `mysql://USER:PASSWORD@127.0.0.1:3309/coffeeshop` for local XAMPP. |
+| Database | `DATABASE_URL` | `mysql://USER:PASSWORD@127.0.0.1:3309/coffeeshop` locally; TiDB URL (no `sslcert`) in production. |
+| Database TLS | `TIDB_SSL_CA` | Production only: CA certificate with literal `\n` between lines. |
+| Blob storage | `BLOB_READ_WRITE_TOKEN`, `BLOB_STORE_ID` | Vercel adds store/OIDC variables when the Blob store is connected; locally use `vercel env pull`. |
 | Auth | `JWT_SECRET` | Server-only random secret, at least 32 bytes. The app throws if it is missing or too short. |
 | Token identity | `JWT_ISSUER`, `JWT_AUDIENCE` | Must match between signing and verification. |
 | Metadata (optional) | `SITE_URL` | Server-only absolute site URL (`https://...`) used for canonical/OG metadata. Leave unset locally if not needed. |
@@ -230,6 +244,7 @@ Vitest does not execute async Server Components as full browser flows. Tests the
 
 ## Docs
 
+- `docs/deployment.md` - production architecture, migration steps, verification, and resolved deployment issues.
 - `project-overview.md` - product scope, business rules, and feature roadmap.
 - `AGENTS.md` - engineering rules, security requirements, and test gate.
 - `WORKFLOW.md` - first-time and feature-by-feature OpenCode workflow.
